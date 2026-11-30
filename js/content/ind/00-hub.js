@@ -1,0 +1,15 @@
+AD.subhub({
+  id: 'ind', title: 'Invariants &amp; Induction', hue: 'green', shape: 'flower', glyph: 'n→n+1',
+  blurb: 'Proof by induction, strong induction, telescoping, loop invariants and correctness proofs for algorithms.',
+  long: 'Everything you need to <b>prove</b> things in A&amp;D: the induction template (and its traps), strong induction for recurrences, designing algorithms inductively (star search), loop invariants with initialisation / maintenance / termination, the invariants of every sorting algorithm and correctness proofs of recursive algorithms.',
+  cheats: [
+    { t: 'Induction template', b: '<p><b>Claim</b> $A(n)$ for all $n ≥ n_0$.</p><p><b>Base case (IA):</b> show $A(n_0)$.</p><p><b>Hypothesis (IH):</b> assume $A(k)$ for some $k ≥ n_0$.</p><p><b>Step (IS):</b> show $A(k+1)$ <i>using</i> the IH. Start from the left side of $A(k+1)$ and transform it until you reach the right side.</p>' },
+    { t: 'Strong induction', b: '<p>IH: assume $A(j)$ for <b>all</b> $n_0 ≤ j ≤ k$. Needed when the step uses several earlier values (Fibonacci: $k$ and $k−1$ ⇒ <b>two</b> base cases) or $A(⌊k/2⌋)$ (recursive algorithms on halves).</p>' },
+    { t: 'Classic sums (prove by induction)', b: '<p>$Σ_{i=1}^{n} i = n(n+1)/2$ · $Σ_{i=1}^{n} i^2 = n(n+1)(2n+1)/6$ · $Σ_{i=0}^{k−1} 2^{i} = 2^{k} − 1$ · $(1+x)^{n} ≥ 1 + nx$ for $x ≥ −1$ (Bernoulli) · $2^{n} &gt; n^2$ for $n ≥ 5$.</p>' },
+    { t: 'Telescoping', b: '<p>$F(n) = F(n−1) + g(n)$ ⇒ $F(n) = F(n_0) + Σ_{i=n_0+1}^{n} g(i)$. Example: $F(2) = 2$, $F(n) = F(n−1) + 3$ ⇒ $F(n) = 3n − 4$ (star search).</p>' },
+    { t: 'Traps', b: '<p>✗ Working backwards from the goal and ending in something true (proves nothing).<br>✗ Using $O(·)$ inside the hypothesis: prove $T(n) ≤ C·n$ with a <b>fixed</b> $C$.<br>✗ Base case too small (e.g. $2^{n} &gt; n^2$ fails at $n = 2, 3, 4$).<br>✗ Step that silently needs $k ≥ 2$ while the base case is $k = 1$.</p>' },
+    { t: 'Loop invariant proof', b: '<p><b>Initialisation:</b> holds before the first iteration. <b>Maintenance:</b> if it holds before an iteration, it holds after. <b>Termination:</b> the loop ends, and invariant + exit condition ⇒ the algorithm is correct. (This is induction over the number of iterations.)</p>' },
+    { t: 'Invariants to know', b: '<table><tr><td>Bubble / Selection</td><td>after $j$ passes the $j$ largest are final in $A[n−j+1..n]$</td></tr><tr><td>Insertion</td><td>after step $j$, $A[1..j]$ sorted</td></tr><tr><td>Partition</td><td>$A[ℓ..i−1] ≤ p &lt; A[j+1..r−1]$</td></tr><tr><td>Binary search</td><td>if $b ∈ A$ then $b ∈ A[ℓ..r]$</td></tr><tr><td>Max scan</td><td>$m = max(A[1..i])$</td></tr><tr><td>MSS scan</td><td>$randmax$ = best sum ending at $i$; $maxS$ = best in $A[1..i]$</td></tr><tr><td>Dijkstra</td><td>vertices in $S$ have final distances</td></tr></table>' },
+    { t: 'Star search', b: '<p>Star: everyone knows them, they know nobody. Ask "does $p_i$ know $p_j$?": a yes eliminates $p_i$, a no eliminates $p_j$. One question removes one candidate ⇒ $F(n) = F(n−1) + 3$, $F(2) = 2$ ⇒ $3n − 4$ questions (naive: $n(n−1)$).</p>' },
+  ],
+});

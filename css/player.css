@@ -238,3 +238,5 @@
   .narr .bd { font-size: 16px; }
   .tok { font-size: 14px; min-height: 32px; }
 }
+.t.domino { transform-origin: 100% 100%; border-radius: 6px; }
+.t.mathline { justify-content: flex-start; padding-left: .8em; font-family: var(--mono); }

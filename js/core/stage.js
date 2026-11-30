@@ -94,11 +94,22 @@
           el = document.createElement('div'); this.tiles.appendChild(el); this.TM.set(it.k, el);
           el.style.opacity = '0'; el.style.transform = it.from || 'scale(.8)';
         } else if (el._rm) { clearTimeout(el._rm); el._rm = null; el.style.opacity = ''; el.style.transform = ''; }
-        el.className = 't ' + (it.c || '') + (it.on ? ' tap' : '');
+        // auto-fit: estimate text width, wrap onto more lines or shrink the font
+        let fs = it.fs || 3.6, cls = it.c || '';
+        if (it.t != null && it.t !== '' && !/\b(wr|bar|round)\b/.test(cls)) {
+          const plain = String(it.t).replace(/<[^>]+>|\$/g, '').replace(/_\{[^}]*\}|\^\{[^}]*\}/g, 'xx');
+          const est = plain.length * fs * (/mono|mathline/.test(cls) ? .62 : .52), avail = it.w * .92;
+          if (est > avail) {
+            const lines = Math.max(1, Math.floor(it.h / (fs * 1.22)));
+            if (lines >= 2) { cls += ' wr'; if (est > avail * lines) fs = Math.max(1.9, fs * avail * lines / est); }
+            else fs = Math.max(1.9, fs * avail / est);
+          }
+        }
+        el.className = 't ' + cls + (it.on ? ' tap' : '');
         const st = el.style;
         st.left = (it.x / W * 100) + '%'; st.top = (it.y / H * 100) + '%';
         st.width = (it.w / W * 100) + '%'; st.height = (it.h / H * 100) + '%';
-        st.setProperty('--fs', it.fs || 3.6); st.transitionDelay = (it.d || 0) + 'ms';
+        st.setProperty('--fs', fs); st.transitionDelay = (it.d || 0) + 'ms';
         st.zIndex = it.z || '';
         if (it.bg) st.background = it.bg; else st.removeProperty('background');
         if (!fresh && !el._rm) st.transform = it.rot != null ? `rotate(${it.rot}deg)` : '';
