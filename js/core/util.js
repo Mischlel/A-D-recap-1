@@ -146,7 +146,8 @@ window.AD = window.AD || {};
       root.style.setProperty('--vy', (opts.y ?? innerHeight / 2) + 'px');
     }
     const vt = document.startViewTransition(fn);
-    vt.finished.finally(() => root.classList.remove('vt-reveal'));
+    vt.ready.catch(() => { }); vt.updateCallbackDone.catch(() => { });
+    vt.finished.catch(() => { }).finally(() => root.classList.remove('vt-reveal'));
   };
 })(window.AD);
 
