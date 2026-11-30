@@ -8,7 +8,7 @@
 
   AD.module('dp', {
     id: 'subset', title: 'Subset Sum', sub: 'Boolean DP T(i, s), backtracking the chosen numbers, and what pseudo-polynomial means',
-    glyph: 'Σ=b', shape: 'square', tags: ['script 7.4'],
+    glyph: 'Σ', shape: 'square', tags: ['script 7.4'],
     steps: [
       {
         t: 'Can some of the numbers add up to b?', mile: 'Problem',

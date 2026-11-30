@@ -32,7 +32,7 @@
 
   AD.module('sort', {
     id: 'search', title: 'Searching', sub: 'Linear search, binary search step by step, insertion point, and the Ω(log n) lower bound',
-    glyph: 'ℓ m r', shape: 'gem', tags: ['script ch. 2', 'trace it'],
+    glyph: 'ℓmr', shape: 'gem', tags: ['script ch. 2', 'trace it'],
     steps: [
       {
         t: 'Unsorted: you must look at everything', mile: 'Linear',
@@ -121,7 +121,7 @@
       { type: 'mc', q: 'After an unsuccessful binary search, which relation holds and where should $b$ be inserted?', o: ['$ℓ = r + 1$; insert at index $ℓ$', '$ℓ = r$; insert at $r$', '$r = ℓ + 1$; insert at $r$', '$ℓ = r − 1$; insert at $ℓ + 1$'], a: 0, hint: 'The loop runs while $ℓ ≤ r$.', why: 'The loop stops exactly when the pointers cross: $ℓ = r + 1$. Everything left of $ℓ$ is smaller than $b$.' },
       { type: 'mc', q: 'Minimum number of leaves of a decision tree for search in a sorted array of $n$ elements?', o: ['$n + 1$', '$n$', '$2^{n}$', '$n!$'], a: 0, why: '$n$ possible positions plus "not found".' },
       { type: 'text', q: 'With $T(1) = c$ and $T(n) ≤ T(n/2) + d$ for $n = 2^{k}$: $T(n) ≤ d·$___$ + c$. Fill the blank.', a: ['log2n', 'log2(n)', 'log₂n', 'log₂(n)', 'k', 'logn', 'log(n)'], hint: 'How many halvings from $n$ to 1?', why: '$log_2 n$ rounds of cost $d$ each, plus the base case $c$.' },
-      { type: 'mc', q: 'What is the "information-theoretic argument"?', o: ['$h$ yes/no comparisons can distinguish at most $2^{h}$ outcomes, so $h ≥ log_2(\\#outcomes)$', 'Information cannot be destroyed, so the array must be copied', 'Each comparison removes one element', 'Sorting must precede searching'], a: 0, why: 'Each comparison yields one bit. To separate $n + 1$ outcomes you need about $log_2(n+1)$ bits.' },
+      { type: 'mc', q: 'What is the "information-theoretic argument"?', o: ['$h$ yes/no comparisons can distinguish at most $2^{h}$ outcomes, so $h ≥ log_2(#outcomes)$', 'Information cannot be destroyed, so the array must be copied', 'Each comparison removes one element', 'Sorting must precede searching'], a: 0, why: 'Each comparison yields one bit. To separate $n + 1$ outcomes you need about $log_2(n+1)$ bits.' },
     ],
   });
 })();

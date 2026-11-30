@@ -1,5 +1,5 @@
 AD.subhub({
-  id: 'ind', title: 'Invariants &amp; Induction', hue: 'green', shape: 'flower', glyph: 'n→n+1',
+  id: 'ind', title: 'Invariants &amp; Induction', hue: 'green', shape: 'flower', glyph: 'n+1',
   blurb: 'Proof by induction, strong induction, telescoping, loop invariants and correctness proofs for algorithms.',
   long: 'Everything you need to <b>prove</b> things in A&amp;D: the induction template (and its traps), strong induction for recurrences, designing algorithms inductively (star search), loop invariants with initialisation / maintenance / termination, the invariants of every sorting algorithm and correctness proofs of recursive algorithms.',
   cheats: [

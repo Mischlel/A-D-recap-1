@@ -14,7 +14,7 @@
 
   AD.module('dp', {
     id: 'mcm', title: 'Matrix Chain Multiplication', sub: 'Where to put the brackets? Interval DP M(i, j), filled diagonal by diagonal, Θ(n³)',
-    glyph: '(AB)C', shape: 'square', tags: ['script 8.4'],
+    glyph: '(AB)', shape: 'square', tags: ['script 8.4'],
     steps: [
       {
         t: 'The order of multiplication matters', mile: 'Problem',

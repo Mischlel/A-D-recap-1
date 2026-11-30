@@ -53,7 +53,7 @@ AD.master('dp', {
     {
       title: 'Design a DP (exercise 8.1)', intro: 'Knapsack with a weight limit $W$ <b>and</b> a volume limit $V$: item $i$ has weight $w_i$, volume $v_i$, profit $p_i$.',
       parts: [
-        { type: 'self', pts: 4, q: 'Give subproblem, recursion with base cases, order, solution and runtime.', sol: 'Subproblem: $P(i, w, v)$ = max profit using items $1..i$ with weight ≤ $w$ and volume ≤ $v$. Base: $P(0, w, v) = 0$. Recursion: $P(i, w, v) = max(P(i−1, w, v),\\ P(i−1, w − w_i, v − v_i) + p_i)$, the second only if $w_i ≤ w$ and $v_i ≤ v$. Order: increasing $i$ (any order in $w, v$). Answer: $P(n, W, V)$. Runtime: $(n+1)(W+1)(V+1)$ entries × $O(1)$ = $O(nWV)$.', rubric: ['3-parameter subproblem defined in words', 'base case i = 0', 'skip/take recursion with both constraints checked', 'computation order', 'answer P(n, W, V)', 'runtime O(n·W·V)'] },
+        { type: 'self', pts: 4, q: 'Give subproblem, recursion with base cases, order, solution and runtime.', sol: 'Subproblem: $P(i, w, v)$ = max profit using items $1..i$ with weight ≤ $w$ and volume ≤ $v$. Base: $P(0, w, v) = 0$. Recursion: $P(i, w, v) = max(P(i−1, w, v), P(i−1, w − w_i, v − v_i) + p_i)$, the second only if $w_i ≤ w$ and $v_i ≤ v$. Order: increasing $i$ (any order in $w, v$). Answer: $P(n, W, V)$. Runtime: $(n+1)(W+1)(V+1)$ entries × $O(1)$ = $O(nWV)$.', rubric: ['3-parameter subproblem defined in words', 'base case i = 0', 'skip/take recursion with both constraints checked', 'computation order', 'answer P(n, W, V)', 'runtime O(n·W·V)'] },
       ],
       sol: '<p>Same structure as knapsack, one more dimension.</p>',
     },
