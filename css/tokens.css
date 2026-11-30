@@ -1,0 +1,84 @@
+/* =========================================================
+   A&D Recap Hub — design tokens
+   Google-style lesson palette (from the DiskMat player) + purple.
+   Every subhub owns one hue: --hc (strong), --hcc (container),
+   --hon (on-container text), --hs (soft stage tint).
+   ========================================================= */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #121314);
+  --bg2: light-dark(#f7f8fa, #17181a);
+  --ink: light-dark(#1f1f1f, #e6e6e6);
+  --mut: light-dark(#5e6267, #a3a7ad);
+  --line: light-dark(#e1e3e6, #34363a);
+  --tile: light-dark(#ffffff, #25262a);
+  --tline: light-dark(#d3d6db, #46484d);
+  --soft: light-dark(#f2f3f5, #1d1e21);
+  --shadow: light-dark(0 1px 2px rgb(0 0 0 / .06), 0 1px 2px rgb(0 0 0 / .5));
+  --shadow-lg: light-dark(0 10px 40px -12px rgb(30 40 60 / .25), 0 14px 40px -12px rgb(0 0 0 / .7));
+
+  --blue: light-dark(#0b57d0, #a8c7fa);   --blue-c: light-dark(#d3e3fd, #0842a0);  --blue-on: light-dark(#041e49, #d3e3fd);  --blue-s: light-dark(#edf3fe, #16202f);
+  --red: light-dark(#c5221f, #f2b8b5);    --red-c: light-dark(#ffdad6, #8c1d18);   --red-on: light-dark(#410002, #ffdad6);   --red-s: light-dark(#fdf0ee, #2a1c1b);
+  --green: light-dark(#146c2e, #a8dab5);  --green-c: light-dark(#c4eed0, #0f5223); --green-on: light-dark(#072711, #c4eed0); --green-s: light-dark(#eef7f0, #16241a);
+  --yel: light-dark(#8a5a00, #fcd45e);    --yel-c: light-dark(#ffdf99, #5c4300);   --yel-on: light-dark(#261a00, #ffdf99);   --yel-s: light-dark(#fdf6e4, #262114);
+  --pur: light-dark(#6a3fc4, #d0bcff);    --pur-c: light-dark(#eaddff, #4f2b9a);   --pur-on: light-dark(#21005d, #eaddff);   --pur-s: light-dark(#f5f0fd, #211b2e);
+  --teal: light-dark(#00687a, #7fd3e6);   --teal-c: light-dark(#c2ecf5, #004e5c);  --teal-on: light-dark(#001f26, #c2ecf5);
+
+  --shape-ink: light-dark(#ffffff, #121314);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --font: "Google Sans Flex", "Google Sans", Roboto, "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+  --serif: "Noto Serif", "Cambria Math", Georgia, serif;
+
+  /* default hue = blue, overridden by .h-* */
+  --hc: var(--blue); --hcc: var(--blue-c); --hon: var(--blue-on); --hs: var(--blue-s);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+.h-blue  { --hc: var(--blue);  --hcc: var(--blue-c);  --hon: var(--blue-on);  --hs: var(--blue-s); }
+.h-red   { --hc: var(--red);   --hcc: var(--red-c);   --hon: var(--red-on);   --hs: var(--red-s); }
+.h-green { --hc: var(--green); --hcc: var(--green-c); --hon: var(--green-on); --hs: var(--green-s); }
+.h-yel   { --hc: var(--yel);   --hcc: var(--yel-c);   --hon: var(--yel-on);   --hs: var(--yel-s); }
+.h-pur   { --hc: var(--pur);   --hcc: var(--pur-c);   --hon: var(--pur-on);   --hs: var(--pur-s); }
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+html { scrollbar-gutter: stable; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--font);
+  overflow-x: clip; -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { margin: 0; font-weight: 500; letter-spacing: -.015em; }
+button { font: inherit; color: inherit; }
+a { color: var(--hc); }
+code, .mono { font-family: var(--mono); font-size: .92em; font-variant-numeric: tabular-nums; }
+i.v { font-family: var(--serif); font-style: italic; }
+.m { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.m sub, .m sup { font-size: .72em; line-height: 0; }
+kbd {
+  font: 500 12px/1 var(--mono); padding: 3px 6px; border-radius: 6px;
+  background: var(--soft); border: 1px solid var(--line); color: var(--mut);
+}
+::selection { background: var(--hcc); color: var(--hon); }
+:focus-visible { outline: 2px solid var(--hc); outline-offset: 2px; }
+
+/* emphasis helpers usable inside narrative html */
+.c-blue { color: var(--blue); } .c-red { color: var(--red); } .c-green { color: var(--green); }
+.c-yel { color: var(--yel); } .c-pur { color: var(--pur); } .c-mut { color: var(--mut); }
+.hl-b, .hl-r, .hl-g, .hl-y, .hl-p {
+  padding: 0 .3em; border-radius: .35em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.hl-b { background: var(--blue-c); color: var(--blue-on); }
+.hl-r { background: var(--red-c); color: var(--red-on); }
+.hl-g { background: var(--green-c); color: var(--green-on); }
+.hl-y { background: var(--yel-c); color: var(--yel-on); }
+.hl-p { background: var(--pur-c); color: var(--pur-on); }
+
+/* motion off switch (user setting or OS) */
+:root.calm *, :root.calm *::before, :root.calm *::after {
+  animation-duration: 1ms !important; animation-delay: 0ms !important;
+  transition-duration: 1ms !important; transition-delay: 0ms !important;
+}

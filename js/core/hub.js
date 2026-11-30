@@ -1,0 +1,181 @@
+/* =========================================================
+   Hub: routing, home, subhub pages, formula sheet, settings.
+   Routes: #/  ·  #/s/<sub>  ·  #/m/<sub>/<module>/<step>  ·  #/x/<sub>/<ex>
+   ========================================================= */
+(function (AD) {
+  'use strict';
+  const { h, fmt, $, $$ } = AD;
+  const VIEWS = ['home', 'subhub', 'player', 'master'];
+  let current = null;
+
+  /* ---------- settings ---------- */
+  const root = document.documentElement;
+  function applySettings() {
+    const th = AD.store.get('theme', 'auto');
+    if (th === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', th);
+    root.classList.toggle('calm', AD.store.get('motion', 'full') === 'calm');
+    const tb = $('#themeBtn'); if (tb) { tb.innerHTML = th === 'dark' ? AD.ICONS.moon : th === 'light' ? AD.ICONS.sun : AD.ICONS.auto; tb.title = 'Theme: ' + th; }
+    const mb = $('#motionBtn'); if (mb) { const calm = root.classList.contains('calm'); mb.innerHTML = calm ? AD.ICONS.still : AD.ICONS.wave; mb.title = calm ? 'Animations: reduced' : 'Animations: full'; }
+  }
+
+  /* ---------- routing ---------- */
+  function parse(hash) {
+    const p = (hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (p[0] === 's' && AD.DATA.by[p[1]]) return { v: 'subhub', sid: p[1] };
+    if (p[0] === 'm' && AD.DATA.by[p[1]]) return { v: 'player', sid: p[1], mid: p[2], i: p[3] != null ? +p[3] : null };
+    if (p[0] === 'x' && AD.DATA.by[p[1]]) return { v: 'master', sid: p[1], i: p[2] != null ? +p[2] : 0 };
+    return { v: 'home' };
+  }
+  function show(r) {
+    if (current === 'player' && r.v !== 'player') AD.Player.close();
+    VIEWS.forEach(v => $('#' + v).classList.toggle('on', v === r.v));
+    current = r.v;
+    crumbs(r);
+    document.body.className = r.sid ? 'h-' + AD.DATA.by[r.sid].hue : '';
+    if (r.v === 'home') renderHome();
+    else if (r.v === 'subhub') renderSub(r.sid);
+    else if (r.v === 'player') {
+      const sub = AD.DATA.by[r.sid]; const mod = sub.mods.find(m => m.id === r.mid) || sub.mods[0];
+      let i = r.i; if (i == null) { const pr = AD.Prog.mod(r.sid, mod.id); i = pr && !pr.done ? (pr.cur ?? 0) : 0; }
+      AD.Player.open(r.sid, mod.id, i);
+    } else if (r.v === 'master') AD.Master.open(r.sid, r.i);
+    window.scrollTo(0, 0);
+    document.title = r.v === 'home' ? 'A&D Recap Hub' : (AD.DATA.by[r.sid].title.replace(/&amp;/g, '&') + ' · A&D Recap Hub');
+  }
+  AD.go = function (hash, opts = {}) {
+    const r = parse(hash);
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    AD.transition(() => show(r), opts);
+  };
+  window.addEventListener('popstate', () => AD.transition(() => show(parse(location.hash))));
+
+  function crumbs(r) {
+    const c = $('#crumbs'); c.innerHTML = '';
+    if (r.v === 'home') return;
+    const sub = AD.DATA.by[r.sid];
+    c.append(h('span.sep', { text: '/' }), h('button', { html: fmt(sub.title), onclick: () => AD.go('#/s/' + sub.id) }));
+    if (r.v === 'player') { const mod = sub.mods.find(m => m.id === r.mid); if (mod) c.append(h('span.sep.hide-sm', { text: '/' }), h('span.hide-sm', { html: fmt(mod.title) })); }
+    if (r.v === 'master') c.append(h('span.sep.hide-sm', { text: '/' }), h('span.hide-sm', { text: 'Master quiz' }));
+  }
+
+  /* ---------- home ---------- */
+  function ring(frac, label) {
+    const R = 22, C = 2 * Math.PI * R;
+    const el = h('div.ring', { html: `<svg viewBox="0 0 54 54"><circle class="bgc" cx="27" cy="27" r="${R}"/><circle class="fgc" cx="27" cy="27" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><b>${label}</b>` });
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.querySelector('.fgc').style.strokeDashoffset = C * (1 - frac); }));
+    return el;
+  }
+  function renderHome() {
+    const el = $('#home'); el.innerHTML = '';
+    const P = AD.Prog.get();
+    const tot = AD.DATA.subs.reduce((a, s) => a + s.mods.length, 0);
+    const done = AD.DATA.subs.reduce((a, s) => a + s.mods.filter(m => (AD.Prog.mod(s.id, m.id) || {}).done).length, 0);
+    const floaters = h('div.floaters');
+    [['cookie', '--blue', '6%', '8%', 140], ['clover', '--red', '72%', '4%', 120], ['flower', '--green', '86%', '58%', 160], ['gem', '--yel', '48%', '70%', 90], ['burst', '--pur', '24%', '62%', 110]].forEach(([sh, c, x, y, s], i) => {
+      floaters.append(h('div', { html: `<svg viewBox="0 0 100 100" width="${s}" height="${s}" style="left:${x};top:${y};--c:var(${c});animation-delay:${-i * 3}s;animation-duration:${12 + i * 2}s"><path d="${AD.SHAPES[sh]}"/></svg>` }).firstChild);
+    });
+    const last = P.last && AD.DATA.by[P.last.sid] && AD.DATA.by[P.last.sid].mods.find(m => m.id === P.last.mid);
+    el.append(h('div.wrap', null, [
+      h('header.hero', null, [
+        floaters,
+        h('div.kick', null, [h('b', { text: 'Algorithmen & Datenstrukturen' }), h('span', { text: 'HS 26 · mock exam prep' })]),
+        h('h1', { html: 'Get <span class="grad">exam-ready</span>, one morph at a time.' }),
+        h('p', { text: `Five hubs, ${tot} bite-sized modules. Every idea is a short animated sequence you click through, with optional quick checks on the way, a recap quiz at the end of each module and an exam-style master quiz per hub.` }),
+        h('div.cta', null, [
+          last ? h('button.pillbtn.pri', { html: 'Continue: ' + fmt(last.title) + ' →', onclick: e => AD.go(`#/m/${P.last.sid}/${last.id}`, { reveal: true, x: e.clientX, y: e.clientY }) })
+            : h('button.pillbtn.pri', { text: 'Start with the first hub →', onclick: () => AD.go('#/s/' + AD.DATA.subs[0].id) }),
+          h('span.chip', { text: `${done} / ${tot} modules done`, style: { background: 'var(--soft)', alignSelf: 'center' } }),
+        ]),
+      ]),
+      (() => {
+        const g = h('div.hubgrid');
+        AD.DATA.subs.forEach((s, i) => {
+          const f = AD.Prog.subFrac(s.id), ms = (P.master[s.id] || {});
+          const card = h('button.hubcard.h-' + s.hue, { style: { '--i': i }, onclick: e => AD.go('#/s/' + s.id) }, [
+            h('div.top', null, [h('div', { html: AD.icon(s.shape, s.glyph, `style="view-transition-name:hub-${s.id}"`) }).firstChild, ring(f, Math.round(f * 100) + '%')]),
+            h('div', null, [h('h2', { html: fmt(s.title) }), h('p', { html: fmt(s.blurb) })]),
+            h('div.meta', null, [h('span.chip', { text: s.mods.length + ' modules' }), h('span.chip', { text: (s.master ? s.master.exercises.length : 0) + ' master exercises' }), ms.best != null ? h('span.chip.hc', { text: `★ ${ms.best}/${ms.total}` }) : null]),
+            h('div', { html: `<svg class="blob" viewBox="0 0 100 100"><path d="${AD.SHAPES[s.shape]}"/></svg>` }).firstChild,
+          ]);
+          g.append(card);
+        });
+        return g;
+      })(),
+      h('div.howto', null, [
+        h('div', null, [h('span.n', { text: '01' }), h('b', { text: 'Click through the morphs' }), h('span', { text: 'One stage per module stays on screen; every step reshapes it. Use → / ← or the pills.' })]),
+        h('div', null, [h('span.n', { text: '02' }), h('b', { text: 'Poke the optional checks' }), h('span', { text: 'Wrong answers give hints first. The solution only unlocks after two tries.' })]),
+        h('div', null, [h('span.n', { text: '03' }), h('b', { text: 'Prove it in the recap' }), h('span', { text: 'Each module ends with a short quiz; each hub with an exam-style master quiz.' })]),
+        h('div', null, [h('span.n', { text: '04' }), h('b', { text: 'Formula sheets' }), h('span', { text: 'Every hub has a one-page cheat sheet. Open it from the hub page.' })]),
+      ]),
+    ]));
+  }
+
+  /* ---------- subhub ---------- */
+  function renderSub(sid) {
+    const s = AD.DATA.by[sid], el = $('#subhub'); el.innerHTML = ''; el.className = 'view on h-' + s.hue;
+    const P = AD.Prog.get();
+    const firstOpen = s.mods.find(m => !(AD.Prog.mod(sid, m.id) || {}).done) || s.mods[0];
+    const doneN = s.mods.filter(m => (AD.Prog.mod(sid, m.id) || {}).done).length;
+    const ms = P.master[sid] || {};
+    const path = h('div.path'); const fill = h('div.fill'); path.append(fill);
+    s.mods.forEach((m, i) => {
+      const pr = AD.Prog.mod(sid, m.id), f = AD.Prog.frac(sid, m.id);
+      const st = pr && pr.done ? `<span>${pr.rt ? `Recap ${pr.rs}/${pr.rt} ✓` : 'Done ✓'}</span>` : pr ? `<span>Step ${Math.min((pr.cur ?? pr.i) + 1, pr.n)} of ${pr.n}</span>` : `<span>${m.steps.length} steps · ${(m.recap || []).length} quiz</span>`;
+      path.append(h('button.mcard' + (pr && pr.done ? '.done' : pr ? '.started' : ''), { style: { '--i': i }, onclick: e => AD.go(`#/m/${sid}/${m.id}`, { reveal: true, x: e.clientX, y: e.clientY }) }, [
+        h('span.num', { text: pr && pr.done ? '✓' : String(i + 1) }),
+        h('div', null, [h('b', { html: fmt(m.title) }), h('small', { html: fmt(m.sub) }), m.tags ? h('div.tags', null, m.tags.map(t => h('span.tag' + (/new|bonus/i.test(t) ? '.new' : ''), { text: t }))) : null]),
+        h('div.st', { html: st + `<div class="mbar"><i style="width:${f * 100}%"></i></div>` }),
+      ]));
+    });
+    if (s.master) path.append(h('button.mcard.master', { style: { '--i': s.mods.length }, onclick: e => AD.go('#/x/' + sid, { reveal: true, x: e.clientX, y: e.clientY }) }, [
+      h('span.num', { html: AD.ICONS.trophy }), h('div', null, [h('b', { text: 'Master quiz' }), h('small', { html: `${s.master.exercises.length} exam-style exercises, corrected in the app` })]),
+      h('div.st', { html: ms.best != null ? `<span>Best ${ms.best}/${ms.total} P</span>` : '<span>not attempted</span>' }),
+    ]));
+    el.append(h('div.wrap', null, [
+      h('div.shead', null, [
+        h('div', { html: AD.icon(s.shape, s.glyph, `style="view-transition-name:hub-${s.id}"`) }).firstChild,
+        h('div', null, [
+          h('h1', { html: fmt(s.title) }), h('p', { html: fmt(s.long || s.blurb) }),
+          h('div.acts', null, [
+            h('button.pillbtn.pri', { html: (doneN ? 'Continue' : 'Start') + ': ' + fmt(firstOpen.title) + ' →', onclick: e => AD.go(`#/m/${sid}/${firstOpen.id}`, { reveal: true, x: e.clientX, y: e.clientY }) }),
+            s.cheats ? h('button.pillbtn', { html: AD.ICONS.book.replace('<svg', '<svg width="18" height="18"') + ' Formula sheet', onclick: () => sheet(s) }) : null,
+            h('span.stat', { text: `${doneN}/${s.mods.length} modules done` }),
+          ]),
+        ]),
+      ]),
+      path,
+    ]));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const cards = $$('.mcard', path); if (!cards.length) return;
+      let lastDone = -1; cards.forEach((c, i) => { if (c.classList.contains('done')) lastDone = i; });
+      const target = cards[Math.min(lastDone + 1, cards.length - 1)];
+      fill.style.height = lastDone < 0 ? '0px' : Math.max(0, target.offsetTop + 24 - 30) + 'px';
+    }));
+  }
+
+  /* ---------- formula sheet modal ---------- */
+  function sheet(s) {
+    const m = $('#modal'); m.className = 'modal on h-' + s.hue; m.innerHTML = '';
+    const close = () => { m.className = 'modal'; m.innerHTML = ''; };
+    const sh = h('div.sheet', null, [
+      h('div.shtop', null, [h('div', { html: AD.icon(s.shape, s.glyph, 'style="width:42px;height:42px"') }).firstChild, h('h2', { html: 'Formula sheet · ' + fmt(s.title) }), h('button.iconbtn.x', { html: AD.ICONS.x, title: 'Close', onclick: close })]),
+      ...s.cheats.map((c, i) => h('div.fcard', { style: { animationDelay: (i * 50) + 'ms' } }, [h('h3', { html: fmt(c.t) }), h('div', { html: fmt(c.b) })])),
+    ]);
+    m.append(h('div.scrim', { onclick: close }), sh);
+    m._esc = e => { if (e.key === 'Escape') close(); };
+  }
+
+  /* ---------- boot ---------- */
+  AD.start = function () {
+    $('#brand').innerHTML = AD.icon('burst', 'A&D', 'style="width:34px;height:34px"') + '<span>A&amp;D Recap <small>mock exam hub</small></span>';
+    $('#brand').onclick = () => AD.go('#/');
+    $('#themeBtn').onclick = () => { const order = ['auto', 'light', 'dark']; const t = AD.store.get('theme', 'auto'); AD.store.set('theme', order[(order.indexOf(t) + 1) % 3]); applySettings(); };
+    $('#motionBtn').onclick = () => { AD.store.set('motion', root.classList.contains('calm') ? 'full' : 'calm'); applySettings(); AD.toast(root.classList.contains('calm') ? 'Animations reduced' : 'Full animations on ✨'); };
+    applySettings();
+    addEventListener('keydown', e => {
+      const m = $('#modal'); if (m.classList.contains('on')) { if (m._esc) m._esc(e); return; }
+      if (current === 'player') AD.Player.key(e);
+    });
+    show(parse(location.hash));
+  };
+})(window.AD);

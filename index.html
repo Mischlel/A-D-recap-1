@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>A&amp;D Recap Hub</title>
+<meta name="description" content="Interactive, animated recap hub for the ETH Algorithmen und Datenstrukturen mock exam.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%230b57d0'/%3E%3Ctext x='50' y='62' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3EA%26D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&family=Noto+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/player.css">
+<link rel="stylesheet" href="css/quiz.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <button class="brand" id="brand" aria-label="Home"></button>
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumbs"></nav>
+    <div class="tb-right">
+      <button class="iconbtn" id="motionBtn" aria-label="Toggle animations"></button>
+      <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="view" id="home"></section>
+  <section class="view" id="subhub"></section>
+  <section class="view" id="player"></section>
+  <section class="view" id="master"></section>
+</main>
+<div class="modal" id="modal"></div>
+
+<!-- engine -->
+<script src="js/core/util.js"></script>
+<script src="js/core/stage.js"></script>
+<script src="js/core/kit.js"></script>
+<script src="js/core/quiz.js"></script>
+<script src="js/core/player.js"></script>
+<script src="js/core/master.js"></script>
+<script src="js/core/hub.js"></script>
+
+<!-- 1 · Asymptotics & Sorting -->
+<script src="js/content/sort/00-hub.js"></script>
+<script src="js/content/sort/01-growth.js"></script>
+<script src="js/content/sort/02-runtime.js"></script>
+<script src="js/content/sort/03-mss.js"></script>
+<script src="js/content/sort/04-search.js"></script>
+<script src="js/content/sort/05-elementary.js"></script>
+<script src="js/content/sort/06-merge.js"></script>
+<script src="js/content/sort/07-quick.js"></script>
+<script src="js/content/sort/08-heap.js"></script>
+<script src="js/content/sort/09-lower.js"></script>
+<script src="js/content/sort/master.js"></script>
+
+<!-- 2 · Invariants & Induction -->
+<script src="js/content/ind/00-hub.js"></script>
+<script src="js/content/ind/01-induction.js"></script>
+<script src="js/content/ind/02-recurrences.js"></script>
+<script src="js/content/ind/03-star.js"></script>
+<script src="js/content/ind/04-loopinv.js"></script>
+<script src="js/content/ind/05-sortinv.js"></script>
+<script src="js/content/ind/06-recursive.js"></script>
+<script src="js/content/ind/master.js"></script>
+
+<!-- 3 · Data Structures -->
+<script src="js/content/ds/00-hub.js"></script>
+<script src="js/content/ds/01-lists.js"></script>
+<script src="js/content/ds/02-stackqueue.js"></script>
+<script src="js/content/ds/03-heap.js"></script>
+<script src="js/content/ds/04-bst.js"></script>
+<script src="js/content/ds/05-23insert.js"></script>
+<script src="js/content/ds/06-23delete.js"></script>
+<script src="js/content/ds/master.js"></script>
+
+<!-- 4 · Dynamic Programming -->
+<script src="js/content/dp/00-hub.js"></script>
+<script src="js/content/dp/01-memo.js"></script>
+<script src="js/content/dp/02-jump.js"></script>
+<script src="js/content/dp/03-lcs.js"></script>
+<script src="js/content/dp/04-edit.js"></script>
+<script src="js/content/dp/05-subset.js"></script>
+<script src="js/content/dp/06-knapsack.js"></script>
+<script src="js/content/dp/07-lis.js"></script>
+<script src="js/content/dp/08-mcm.js"></script>
+<script src="js/content/dp/master.js"></script>
+
+<!-- 5 · Graphs -->
+<script src="js/content/graph/00-hub.js"></script>
+<script src="js/content/graph/01-basics.js"></script>
+<script src="js/content/graph/02-repr.js"></script>
+<script src="js/content/graph/03-dfs.js"></script>
+<script src="js/content/graph/04-topo.js"></script>
+<script src="js/content/graph/05-bfs.js"></script>
+<script src="js/content/graph/06-dijkstra.js"></script>
+<script src="js/content/graph/07-bellman.js"></script>
+<script src="js/content/graph/08-modeling.js"></script>
+<script src="js/content/graph/09-mst.js"></script>
+<script src="js/content/graph/master.js"></script>
+
+<script>AD.start();</script>
+</body>
+</html>
