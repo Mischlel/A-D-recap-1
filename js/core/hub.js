@@ -273,16 +273,100 @@
     AD.store.set(NAV_KEY, [...openSet]);
     return body;
   }
-  function openDrawer() {
+  /* ---------- drawer search (press F) ---------- */
+  const SYN = { mst: 'minimum spanning tree kruskal prim', lcs: 'longest common subsequence', lis: 'longest increasing subsequence', mcm: 'matrix chain multiplication', bfs: 'breadth first search', dfs: 'depth first search', dp: 'dynamic programming', bst: 'binary search tree', topo: 'topological sort', 'big o': 'o notation landau asymptotic', master: 'master theorem recurrence', pq: 'priority queue heap' };
+  let _idx = null;
+  const plain = x => String(x || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/[$\\{}_^]/g, '').replace(/\s+/g, ' ').trim();
+  const ladText = l => Array.isArray(l) ? l.join(' ') : (l && typeof l === 'object' ? (l.t || l.l || l.s || '') : String(l || ''));
+  function searchIndex() {
+    if (_idx) return _idx;
+    _idx = [];
+    AD.DATA.subs.forEach(s => s.mods.forEach((m, mi) => {
+      const steps = m.steps.map((st, k) => {
+        const t = plain(st.q ? 'Quick check' : (st.mile ? st.mile + ' ' : '') + (st.t || ''));
+        let L = ''; try { const o = typeof st.lad === 'function' ? st.lad({ f: 0 }, {}) : st.lad; if (o) L = (o.title || '') + ' ' + (o.lines || []).map(ladText).join(' '); } catch (e) { }
+        const body = plain((st.b || '') + ' ' + L);
+        return { k, t, tl: t.toLowerCase(), body, bl: body.toLowerCase() };
+      });
+      const head = plain(m.title), meta = plain((m.sub || '') + ' ' + (m.tags || []).join(' ') + ' ' + s.title);
+      const hay = (head + ' ' + meta).toLowerCase();
+      const syn = Object.keys(SYN).filter(k => hay.includes(k) || SYN[k].split(' ').every(w => hay.includes(w))).map(k => k + ' ' + SYN[k]).join(' ');
+      _idx.push({ s, m, mi, head, hl: head.toLowerCase(), ml: (meta + ' ' + syn).toLowerCase(), steps });
+    }));
+    return _idx;
+  }
+  function searchRun(q) {
+    const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!toks.length) return [];
+    const out = [];
+    searchIndex().forEach(e => {
+      let score = 0, ok = true; const hit = [];
+      for (const t of toks) {
+        const tit = e.hl.includes(t), meta = e.ml.includes(t);
+        const sh = e.steps.filter(x => x.tl.includes(t) || x.bl.includes(t));
+        if (!tit && !meta && !sh.length) { ok = false; break; }
+        score += (tit ? 12 : 0) + (meta ? 5 : 0);
+        sh.forEach(x => { score += x.tl.includes(t) ? 4 : 1; if (!hit.includes(x)) hit.push(x); });
+      }
+      if (!ok) return;
+      const cnt = x => toks.filter(t => x.tl.includes(t) || x.bl.includes(t)).length;
+      const inTitle = x => toks.some(t => x.tl.includes(t)) ? 1 : 0;
+      hit.sort((a, b) => cnt(b) - cnt(a) || inTitle(b) - inTitle(a) || a.k - b.k);
+      out.push({ e, score, hit: hit.slice(0, 4), more: Math.max(0, hit.length - 4), toks });
+    });
+    return out.sort((a, b) => b.score - a.score).slice(0, 25);
+  }
+  const esc = x => x.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const mark = (txt, toks) => {
+    let o = esc(txt);
+    toks.forEach(t => { const re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'gi'); o = o.replace(re, '<mark>$1</mark>'); });
+    return o;
+  };
+  function snippet(x, toks) {
+    let at = -1;
+    for (const t of toks) { at = x.bl.indexOf(t); if (at >= 0) break; }
+    if (at < 0) return '';
+    const a = Math.max(0, at - 36), b = Math.min(x.body.length, at + 70);
+    return (a > 0 ? '…' : '') + x.body.slice(a, b) + (b < x.body.length ? '…' : '');
+  }
+  function searchPane(q) {
+    const res = searchRun(q), box = h('div.dbody.dres');
+    if (!res.length) { box.append(h('p.nores', { html: `Nothing found for <b>${esc(q)}</b>. Try a shorter keyword, e.g. “heap”, “invariant”, “Dijkstra”.` })); return box; }
+    box.append(h('div.rcount', { text: `${res.length} module${res.length === 1 ? '' : 's'} match` }));
+    res.forEach(({ e, hit, more, toks }) => {
+      const mod = h('button.nv-row.rmod', { onclick: ev => navTo(`#/m/${e.s.id}/${e.m.id}`, ev) }, [
+        h('span.num', { text: String(e.mi + 1) }), h('span.tx', { html: mark(e.head, toks) }), h('span.meta', { html: fmt(e.s.title) }),
+      ]);
+      const card = h('div.rcard.h-' + e.s.hue, null, [mod, ...hit.map(x => {
+        const sn = toks.some(t => x.tl.includes(t)) ? '' : snippet(x, toks);
+        return h('button.nv-row.rstep', { onclick: ev => navTo(`#/m/${e.s.id}/${e.m.id}/${x.k}`, ev) }, [h('span.dot'), h('span.tx', { html: mark(x.t || 'Step ' + (x.k + 1), toks) + (sn ? `<small>${mark(sn, toks)}</small>` : '') })]);
+      }), more ? h('div.rmore', { text: `+ ${more} more step${more === 1 ? '' : 's'} in this module` }) : null]);
+      box.append(card);
+    });
+    return box;
+  }
+  function focusSearch() { const i = document.querySelector('#drawer .dsearch input'); if (i) { i.focus(); i.select(); } }
+
+  function openDrawer(searchFirst) {
     const d = $('#drawer'); lastFocus = document.activeElement;
     d.innerHTML = '';
+    const holder = h('div.dsw', null, [buildDrawer()]);
+    const input = h('input', { type: 'search', placeholder: 'Search topics, theorems, algorithms…', 'aria-label': 'Search modules', autocomplete: 'off', spellcheck: 'false' });
+    input.oninput = () => { const q = input.value.trim(); holder.innerHTML = ''; holder.append(q ? searchPane(q) : buildDrawer()); };
+    input.onkeydown = ev => {
+      if (ev.key === 'Escape' && input.value) { ev.stopPropagation(); ev.preventDefault(); input.value = ''; input.oninput(); }
+      else if (ev.key === 'ArrowDown') { const f = holder.querySelector('.nv-row'); if (f) { ev.preventDefault(); f.focus(); } }
+      else if (ev.key === 'Enter') { const f = holder.querySelector('.rstep, .rmod'); if (f) { ev.preventDefault(); f.click(); } }
+    };
     const panel = h('nav.dpanel', { 'aria-label': 'All hubs and modules' }, [
-      h('div.dhead', null, [h('h2', { text: 'All modules' }), h('span.hint', { html: '<kbd>Esc</kbd> to toggle' }), h('button.iconbtn', { html: AD.ICONS.x, title: 'Close (Esc)', 'aria-label': 'Close', onclick: () => closeDrawer() })]),
-      buildDrawer(),
+      h('div.dhead', null, [h('h2', { text: 'All modules' }), h('span.hint', { html: '<kbd>Esc</kbd> toggle · <kbd>F</kbd> search' }), h('button.iconbtn', { html: AD.ICONS.x, title: 'Close (Esc)', 'aria-label': 'Close', onclick: () => closeDrawer() })]),
+      h('div.dsearch', null, [h('span.si', { html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' }), input, h('kbd', { text: 'F' })]),
+      holder,
     ]);
     d.append(h('div.dscrim', { onclick: () => closeDrawer() }), panel);
     d.classList.add('on'); d.setAttribute('aria-hidden', 'false'); $('#navBtn').setAttribute('aria-expanded', 'true');
     requestAnimationFrame(() => {
+      if (searchFirst) { input.focus(); return; }
       const cur = panel.querySelectorAll('.nv-row.cur'), target = cur[cur.length - 1];
       if (target) { target.scrollIntoView({ block: 'center' }); target.focus({ preventScroll: true }); }
       else panel.querySelector('.nv-row').focus();
@@ -338,6 +422,8 @@
     applySettings();
     addEventListener('keydown', e => {
       const m = $('#modal'); if (m.classList.contains('on')) { if (m._esc) m._esc(e); return; }
+      const tg = e.target, typing = tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable);
+      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { e.preventDefault(); if (drawerOn()) focusSearch(); else openDrawer(true); return; }
       if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); if (document.activeElement && document.activeElement.blur && !drawerOn()) document.activeElement.blur(); AD.toggleNav(); return; }
       if (drawerOn()) return; // keep arrow/number keys inside the menu while it is open
       if (current === 'player') AD.Player.key(e);

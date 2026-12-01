@@ -30,6 +30,7 @@ Five hubs, 38 modules, one exam-style master quiz per hub.
 * **Navigation menu** (burger button, or press `Esc` anywhere): every hub folds open to its modules,
   every module to its steps and recap quiz, plus links to the master quiz and formula sheet.
   It opens unfolded at your current position; `Esc` closes it again.
+  **Search**: press `F` (or click the search field) to look up keywords, algorithms or theorems ("master theorem", "heap", "Dijkstra"); matching modules and steps are listed with highlighted snippets, `Enter` opens the first hit.
 
 Progress is stored in the browser (`localStorage`). Theme (auto/light/dark) and animation level can be
 toggled in the top bar.
