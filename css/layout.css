@@ -288,3 +288,37 @@ html.vt-reveal::view-transition-new(root) { animation: reveal .75s var(--ease) b
 .ios-steps { display: grid; gap: 10px; margin: 6px 0 0; padding: 0; list-style: none; counter-reset: s; }
 .ios-steps li { counter-increment: s; display: flex; gap: 12px; align-items: center; background: var(--soft); border-radius: 16px; padding: 12px 14px; }
 .ios-steps li::before { content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-weight: 500; }
+
+/* ---------- final quiz ---------- */
+.finalcard {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center;
+  width: 100%; margin: 6px 0 28px; padding: 22px 26px; border-radius: 32px; color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(110deg, #0b57d0, #6a3fc4 45%, #b3261e 85%); background-size: 160% 100%;
+  transition: transform .45s var(--spring), background-position 1.2s var(--ease); animation: cardin .7s var(--ease) both; animation-delay: .4s;
+}
+.finalcard:hover { transform: translateY(-4px); background-position: 100% 0; }
+.finalcard:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.finalcard .ic { width: 76px; height: 76px; }
+.finalcard .ic svg path { fill: #fff; }
+.finalcard .ic > span { color: #0b57d0; font-size: 20px; font-weight: 700; }
+.finalcard h2 { font-size: 26px; color: #fff; }
+.finalcard p { margin: 4px 0 0; opacity: .9; font-size: 15px; }
+.finalcard .go2 { background: #fff; color: #0b57d0; border-radius: 999px; padding: 10px 18px; font-weight: 500; white-space: nowrap; }
+.vgrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); padding-bottom: 60px; }
+.vcard { all: unset; box-sizing: border-box; cursor: pointer; border-radius: 28px; padding: 22px; background: var(--soft); display: grid; gap: 10px; transition: transform .4s var(--spring), box-shadow .3s; animation: cardin .6s var(--ease) both; animation-delay: calc(var(--i) * 70ms); }
+.vcard:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+.vcard:focus-visible { outline: 3px solid var(--blue); }
+.vcard .vl { font: 500 44px/1 var(--font); color: var(--blue); }
+.vcard h3 { font-size: 20px; }
+.vcard p { margin: 0; color: var(--mut); font-size: 14.5px; }
+.vcard .dots { display: flex; gap: 4px; }
+.vcard .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--hc); }
+.topicbars { display: grid; gap: 10px; }
+.tb { display: grid; grid-template-columns: 170px minmax(0, 1fr) 54px; gap: 10px; align-items: center; }
+.tb .tl { font-size: 14.5px; }
+.tb .bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.tb .bar i { display: block; height: 100%; background: var(--hc); border-radius: 6px; transition: width 1s var(--ease); }
+.tb .tv { font: 500 13px var(--mono); text-align: right; }
+.tb .tw { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+.tb .tw .chipb { font: 500 13px var(--font); min-height: 32px; }
+@media (max-width: 600px) { .finalcard { grid-template-columns: minmax(0, 1fr); } .finalcard .ic { display: none; } .tb { grid-template-columns: 110px minmax(0, 1fr) 46px; } }

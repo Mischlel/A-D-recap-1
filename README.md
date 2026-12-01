@@ -24,6 +24,9 @@ Five hubs, 38 modules, one exam-style master quiz per hub.
 * **Master quiz** per hub: exam-style exercises with automatic correction, points (full on the first
   try, half on the second) and worked solutions. Proof/modelling parts use a model answer + checklist.
 * **Formula sheet** button on each hub page.
+* **Final quiz** (home page, `#/f`): 4 versions × 15 questions, three from every hub, with a 40-minute
+  guideline timer and a per-topic breakdown that links to the modules to revise. Do it right before the
+  mock exam.
 * **Navigation menu** (burger button, or press `Esc` anywhere): every hub folds open to its modules,
   every module to its steps and recap quiz, plus links to the master quiz and formula sheet.
   It opens unfolded at your current position; `Esc` closes it again.
@@ -66,9 +69,10 @@ js/core/
   kit.js              builders: array cells, bars, graphs, trees, DP tables, plots
   quiz.js             question engine: mc · multi · num · text · order · cells · self
   player.js           module player: steps, sims, token morph bar (FLIP), ladder, recap quiz
-  master.js           master quiz runner with scoring
+  master.js           exam-style quiz runner (hub master quizzes and the final quiz) with scoring
   hub.js              routing (#/s/…, #/m/…, #/x/…), home, hub pages, formula sheets
 js/content/<hub>/     00-hub.js (meta + formula sheet), one file per module, master.js
+js/content/final.js   the 4 final-quiz versions
   ds/tree23.js        2-3 tree with insert/split/delete/adopt/merge recording animation frames
   graph/galgo.js      DFS/BFS/Dijkstra/Bellman-Ford/Euler/Kruskal/Prim recording frames
 tools/sweep.js        dev helper: clicks through every step/frame/control and reports errors

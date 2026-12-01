@@ -178,3 +178,9 @@ window.AD = window.AD || {};
     reset() { P = { mods: {}, master: {}, last: null }; save(); },
   };
 })(window.AD);
+
+/* final quiz versions: AD.final({ id, name, blurb, questions: [{ hub, mod, name, pts, ...question }] }) */
+(function (AD) {
+  AD.DATA.finals = [];
+  AD.final = v => { AD.DATA.finals.push(v); return v; };
+})(window.AD);

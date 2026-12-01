@@ -24,11 +24,12 @@
     if (p[0] === 's' && AD.DATA.by[p[1]]) return { v: 'subhub', sid: p[1] };
     if (p[0] === 'm' && AD.DATA.by[p[1]]) return { v: 'player', sid: p[1], mid: p[2], i: p[3] != null ? +p[3] : null };
     if (p[0] === 'x' && AD.DATA.by[p[1]]) return { v: 'master', sid: p[1], i: p[2] != null ? +p[2] : 0 };
+    if (p[0] === 'f') return { v: 'final', vid: p[1] || null, i: p[2] != null ? +p[2] : 0 };
     return { v: 'home' };
   }
   function show(r) {
     if (current === 'player' && r.v !== 'player') AD.Player.close();
-    VIEWS.forEach(v => $('#' + v).classList.toggle('on', v === r.v));
+    VIEWS.forEach(v => $('#' + v).classList.toggle('on', v === (r.v === 'final' ? 'master' : r.v)));
     current = r.v;
     crumbs(r);
     document.body.className = r.sid ? 'h-' + AD.DATA.by[r.sid].hue : '';
@@ -39,8 +40,9 @@
       let i = r.i; if (i == null) { const pr = AD.Prog.mod(r.sid, mod.id); i = pr && !pr.done ? (pr.cur ?? 0) : 0; }
       AD.Player.open(r.sid, mod.id, i);
     } else if (r.v === 'master') AD.Master.open(r.sid, r.i);
+    else if (r.v === 'final') renderFinal(r);
     window.scrollTo(0, 0);
-    document.title = r.v === 'home' ? 'A&D Recap Hub' : (AD.DATA.by[r.sid].title.replace(/&amp;/g, '&') + ' · A&D Recap Hub');
+    document.title = r.v === 'home' ? 'A&D Recap Hub' : r.v === 'final' ? 'Final quiz · A&D Recap Hub' : (AD.DATA.by[r.sid].title.replace(/&amp;/g, '&') + ' · A&D Recap Hub');
   }
   AD.go = function (hash, opts = {}) {
     const r = parse(hash);
@@ -52,6 +54,7 @@
   function crumbs(r) {
     const c = $('#crumbs'); c.innerHTML = '';
     if (r.v === 'home') return;
+    if (r.v === 'final') { c.append(h('span.sep', { text: '/' }), h('button', { text: 'Final quiz', onclick: () => AD.go('#/f') })); if (r.vid) c.append(h('span.sep.hide-sm', { text: '/' }), h('span.hide-sm', { text: 'Version ' + r.vid.toUpperCase() })); return; }
     const sub = AD.DATA.by[r.sid];
     c.append(h('span.sep', { text: '/' }), h('button', { html: fmt(sub.title), onclick: () => AD.go('#/s/' + sub.id) }));
     if (r.v === 'player') { const mod = sub.mods.find(m => m.id === r.mid); if (mod) c.append(h('span.sep.hide-sm', { text: '/' }), h('span.hide-sm', { html: fmt(mod.title) })); }
@@ -101,6 +104,7 @@
         });
         return g;
       })(),
+      finalCard(),
       h('div.howto', null, [
         h('div', null, [h('span.n', { text: '01' }), h('b', { text: 'Click through the morphs' }), h('span', { text: 'One stage per module stays on screen; every step reshapes it. Use → / ← or the pills.' })]),
         h('div', null, [h('span.n', { text: '02' }), h('b', { text: 'Poke the optional checks' }), h('span', { text: 'Wrong answers give hints first. The solution only unlocks after two tries.' })]),
@@ -165,6 +169,53 @@
     m._esc = e => { if (e.key === 'Escape') close(); };
   }
 
+  /* ---------- final quiz (cross-topic exam simulation) ---------- */
+  const TOPICS = () => AD.DATA.subs.map(s => ({ id: s.id, title: s.title, hue: s.hue }));
+  function finalCard() {
+    if (!AD.DATA.finals.length) return null;
+    const P = AD.Prog.get().master, tried = AD.DATA.finals.filter(v => P['final:' + v.id]).length;
+    return h('button.finalcard', { onclick: e => AD.go('#/f', { reveal: true, x: e.clientX, y: e.clientY }) }, [
+      h('div', { html: AD.icon('burst', 'FINAL') }).firstChild,
+      h('div', null, [h('h2', { text: 'Final quiz · the last stop before the mock exam' }), h('p', { text: `${AD.DATA.finals.length} versions × ${AD.DATA.finals[0].questions.length} questions mixing all five hubs, timed like an exam, with a per-topic breakdown.` + (tried ? ` You have done ${tried} of them.` : '') })]),
+      h('span.go2', { text: 'Start →' }),
+    ]);
+  }
+  function finalCfg(v) {
+    const ex = v._ex || (v._ex = v.questions.map((q, k) => {
+      const sub = AD.DATA.by[q.hub], mod = sub && sub.mods.find(m => m.id === q.mod);
+      return { title: q.name, topic: sub ? sub.title.replace(/&amp;/g, '&') : '', hub: q.hub, parts: [q], link: mod ? { label: mod.title, hash: `#/m/${q.hub}/${mod.id}` } : null };
+    }));
+    return {
+      key: 'final:' + v.id, hue: 'blue', shape: 'burst', glyph: v.id.toUpperCase(), kind: 'Final quiz', title: `Final quiz · Version ${v.id.toUpperCase()}`,
+      intro: v.blurb + ' One attempt per question counts like in the exam: full points first try, half on the second. The timer is a guideline, it never stops you.',
+      exercises: ex, hashBase: '#/f/' + v.id, back: { label: 'All versions', hash: '#/f' }, home: { label: 'All versions', hash: '#/f' },
+      state: v, timer: v.minutes || 40, topics: TOPICS(), unit: 'questions', unitCap: 'Question', nextLabel: 'Next question', keysHint: 'Answer in any order · results show your weak topics',
+    };
+  }
+  function renderFinal(r) {
+    const v = r.vid && AD.DATA.finals.find(x => x.id === r.vid);
+    if (v) { AD.Master.run(finalCfg(v), r.i); return; }
+    const el = $('#master'); el.innerHTML = ''; el.className = 'view on h-blue';
+    const P = AD.Prog.get().master;
+    el.append(h('div.wrap', null, [
+      h('div.shead', { style: { marginBottom: '22px' } }, [
+        h('div', { html: AD.icon('burst', 'FINAL') }).firstChild,
+        h('div', null, [
+          h('h1', { text: 'Final quiz' }),
+          h('p', { html: `The supermaster: every version has ${AD.DATA.finals[0].questions.length} exam-style questions, three from each hub (asymptotics &amp; sorting, invariants &amp; induction, data structures, DP, graphs). Do one version under exam conditions: no notes, ~40 minutes, then read the per-topic breakdown and revise the modules it points to. Use the other versions for a second round.` }),
+        ]),
+      ]),
+      h('div.vgrid', null, AD.DATA.finals.map((x, i) => {
+        const pr = P['final:' + x.id];
+        return h('button.vcard', { style: { '--i': i }, onclick: e => AD.go('#/f/' + x.id, { reveal: true, x: e.clientX, y: e.clientY }) }, [
+          h('div.vl', { text: x.id.toUpperCase() }), h('h3', { text: 'Version ' + x.id.toUpperCase() }), h('p', { text: x.blurb }),
+          h('div.dots', null, TOPICS().map(t => h('i.h-' + t.hue, { title: t.title.replace(/&amp;/g, '&') }))),
+          h('p', { html: pr ? `<b>Best: ${pr.best}/${pr.total} P</b>` : `${x.questions.reduce((a, q) => a + (q.pts || 1), 0)} points · ~${x.minutes || 40} min` }),
+        ]);
+      })),
+    ]));
+  }
+
   /* ---------- navigation drawer (burger menu, toggled with Esc) ---------- */
   const NAV_KEY = 'navOpen';
   const openSet = new Set(AD.store.get(NAV_KEY, []));
@@ -213,6 +264,12 @@
       ]);
       body.append(group('h:' + s.id, 'nv-hub.h-' + s.hue, [hubRow], [h('div.nv-mods', null, [...mods, extra])], si));
     });
+    if (AD.DATA.finals.length) {
+      const vs = AD.DATA.finals.map(v => { const pr = AD.Prog.get().master['final:' + v.id]; return h('button.nv-row' + (r.v === 'final' && r.vid === v.id ? '.cur' : ''), { onclick: e => navTo('#/f/' + v.id, e) }, [h('span.dot'), h('span.tx', { text: 'Version ' + v.id.toUpperCase() }), h('span.meta', { text: pr ? `${pr.best}/${pr.total}` : '' })]); });
+      const fin = h('button.nv-row' + (r.v === 'final' && !r.vid ? '.cur' : ''), { onclick: e => navTo('#/f', e) }, [h('div', { html: AD.icon('burst', 'FIN') }).firstChild, h('span.tx', { text: 'Final quiz' }), h('span.meta', { text: AD.DATA.finals.length + ' versions' })]);
+      if (r.v === 'final') openSet.add('final');
+      body.append(group('final', 'nv-hub.h-blue', [fin], [h('div.nv-mods', null, [h('div.nv-steps', null, vs)])], AD.DATA.subs.length));
+    }
     AD.store.set(NAV_KEY, [...openSet]);
     return body;
   }
