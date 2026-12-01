@@ -278,3 +278,13 @@ html.vt-reveal::view-transition-new(root) { animation: reveal .75s var(--ease) b
 .nv-extra .nv-row { font-size: 14px; color: var(--hc); }
 .drawer.on .nv-hub { animation: navin .45s var(--ease) both; animation-delay: calc(var(--i) * 45ms + 120ms); }
 @keyframes navin { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+
+/* ---------- installed app (PWA) ---------- */
+.topbar { padding-top: env(safe-area-inset-top); }
+.wrap { padding-left: max(4vw, 16px, env(safe-area-inset-left)); padding-right: max(4vw, 16px, env(safe-area-inset-right)); }
+.pillbtn.install { background: var(--blue); color: #fff; min-height: 36px; font-size: 14px; animation: rise .5s var(--ease) both; }
+.pillbtn.install:hover { filter: brightness(1.1); background: var(--blue); }
+@media (display-mode: standalone) { .pillbtn.install { display: none; } }
+.ios-steps { display: grid; gap: 10px; margin: 6px 0 0; padding: 0; list-style: none; counter-reset: s; }
+.ios-steps li { counter-increment: s; display: flex; gap: 12px; align-items: center; background: var(--soft); border-radius: 16px; padding: 12px 14px; }
+.ios-steps li::before { content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-weight: 500; }

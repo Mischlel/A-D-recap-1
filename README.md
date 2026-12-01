@@ -41,6 +41,20 @@ No build step, no dependencies. Either
 
 Fonts load from Google Fonts when online and fall back to system fonts offline.
 
+## Installing it as an app
+
+The hub is a Progressive Web App (manifest + service worker + icons). Installing needs the hosted
+**https** version (GitHub Pages) – opening `index.html` as a file cannot be installed.
+
+* **Desktop (Chrome / Edge):** open the Pages URL, click **Install app** in the top bar (or the install
+  icon in the address bar). It opens in its own window and appears in the Start menu.
+* **iPad / iPhone (Safari):** Share → **Add to Home Screen** → Add. The **Install app** button in the
+  top bar shows these steps.
+* **Android tablet (Chrome):** **Install app** button, or menu → *Install app*.
+
+After the first visit everything (all modules, quizzes, icons, fonts once loaded) is cached, so the
+installed app also works offline. When online it always loads the newest version.
+
 ## Code structure
 
 ```

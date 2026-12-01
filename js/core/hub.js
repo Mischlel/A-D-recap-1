@@ -238,8 +238,40 @@
   }
   AD.toggleNav = () => (drawerOn() ? closeDrawer() : openDrawer());
 
+  /* ---------- install as an app (desktop, Android, iPad) ---------- */
+  function setupInstall() {
+    const btn = $('#installBtn');
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (standalone || !btn) return;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let deferred = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.hidden = false; });
+    addEventListener('appinstalled', () => { btn.hidden = true; deferred = null; AD.toast('Installed! Find “A&amp;D Recap” in your apps ✨'); });
+    if (isIOS) btn.hidden = false; // Safari has no install prompt: show instructions instead
+    btn.onclick = async () => {
+      if (deferred) { deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') btn.hidden = true; deferred = null; return; }
+      const m = $('#modal'); m.className = 'modal on'; m.innerHTML = '';
+      const close = () => { m.className = 'modal'; m.innerHTML = ''; };
+      const share = '<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      m.append(h('div.scrim', { onclick: close }), h('div.sheet', null, [
+        h('div.shtop', null, [h('h2', { text: 'Install on your ' + (isIOS ? 'iPad / iPhone' : 'device') }), h('button.iconbtn.x', { html: AD.ICONS.x, title: 'Close', onclick: close })]),
+        isIOS ? h('ol.ios-steps', null, [
+          h('li', { html: `Open this page in <b>Safari</b>.` }),
+          h('li', { html: `Tap the <b>Share</b> button ${share} (top right on iPad).` }),
+          h('li', { html: 'Choose <b>Add to Home Screen</b>, then <b>Add</b>.' }),
+          h('li', { html: 'Start <b>A&amp;D Recap</b> from your home screen: full screen and offline.' }),
+        ]) : h('ol.ios-steps', null, [
+          h('li', { html: 'Use <b>Chrome</b> or <b>Edge</b> on a hosted copy (https) of the hub.' }),
+          h('li', { html: 'Click the install icon in the address bar, or the browser menu → <b>Install A&amp;D Recap</b>.' }),
+        ]),
+      ]));
+      m._esc = e => { if (e.key === 'Escape') close(); };
+    };
+  }
+
   /* ---------- boot ---------- */
   AD.start = function () {
+    setupInstall();
     $('#navBtn').innerHTML = AD.ICONS.menu;
     $('#navBtn').onclick = () => AD.toggleNav();
     $('#brand').innerHTML = AD.icon('burst', 'A&D', 'style="width:34px;height:34px"') + '<span>A&amp;D Recap <small>mock exam hub</small></span>';

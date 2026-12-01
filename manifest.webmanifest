@@ -1,0 +1,27 @@
+{
+  "name": "A&D Recap Hub",
+  "short_name": "A&D Recap",
+  "description": "Animated, interactive recap of ETH Algorithmen und Datenstrukturen for the mock exam.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#121314",
+  "theme_color": "#0b57d0",
+  "lang": "en",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Asymptotics & Sorting", "url": "./#/s/sort", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Invariants & Induction", "url": "./#/s/ind", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Data Structures", "url": "./#/s/ds", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Dynamic Programming", "url": "./#/s/dp", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Graphs", "url": "./#/s/graph", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
