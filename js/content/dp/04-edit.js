@@ -3,7 +3,7 @@
   const A = 'TIGER', B = 'ZIEGE', n = A.length, m = B.length;
   const E = []; for (let i = 0; i <= n; i++) { E.push([]); for (let j = 0; j <= m; j++) E[i][j] = i === 0 ? j : j === 0 ? i : Math.min(E[i - 1][j] + 1, E[i][j - 1] + 1, E[i - 1][j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1)); }
   const BT = []; { let i = n, j = m; while (i > 0 || j > 0) { let op, ni = i, nj = j; if (i > 0 && j > 0 && E[i][j] === E[i - 1][j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1)) { op = A[i - 1] === B[j - 1] ? `keep ${A[i - 1]}` : `replace ${A[i - 1]} → ${B[j - 1]}`; ni--; nj--; } else if (i > 0 && E[i][j] === E[i - 1][j] + 1) { op = `delete ${A[i - 1]}`; ni--; } else { op = `insert ${B[j - 1]}`; nj--; } BT.push({ i, j, op }); i = ni; j = nj; } }
-  const TO = { rows: n + 1, cols: m + 1, x: 24, y: 6, cw: 8, ch: 6.6, gap: .6, rowLab: i => i ? A[i - 1] : '∅', colLab: j => j ? B[j - 1] : '∅', lw: 6, hfs: 3 };
+  const TO = { rows: n + 1, cols: m + 1, x: 24, y: 6, cw: 8, ch: 5.4, gap: .6, rowLab: i => i ? A[i - 1] : '∅', colLab: j => j ? B[j - 1] : '∅', lw: 6, hfs: 3 };
   const order = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) order.push([i, j]);
 
   AD.module('dp', {
@@ -31,7 +31,7 @@
           const [ci, cj] = order[s.f];
           const dep = ci && cj ? [[ci - 1, cj], [ci, cj - 1], [ci - 1, cj - 1]] : [];
           return K.table('E', { ...TO, cell: (i, j) => { const k = i * (m + 1) + j; if (k > s.f) return { t: '', c: 'ghost' }; const isCur = i === ci && j === cj, isDep = dep.some(d => d[0] === i && d[1] === j); return { t: String(E[i][j]), c: isCur ? 'solid' : isDep ? 'warnS' : '' }; } })
-            .concat([T('rule', 4, 50, 92, 8, ci && cj ? `min(${E[ci - 1][cj]} + 1, ${E[ci][cj - 1]} + 1, ${E[ci - 1][cj - 1]} + ${A[ci - 1] === B[cj - 1] ? 0 : 1}) = ${E[ci][cj]}` : 'base: ED(i, 0) = i, ED(0, j) = j', 'panel', 2.8)]);
+            .concat([T('rule', 4, 51.5, 92, 8, ci && cj ? `min(${E[ci - 1][cj]} + 1, ${E[ci][cj - 1]} + 1, ${E[ci - 1][cj - 1]} + ${A[ci - 1] === B[cj - 1] ? 0 : 1}) = ${E[ci][cj]}` : 'base: ED(i, 0) = i, ED(0, j) = j', 'panel', 2.8)]);
         },
         tok: () => ({ title: 'Moves', toks: [['↓ delete +1', 'red'], ['→ insert +1', 'green'], ['↘ replace +1 / keep +0', 'pur']] }),
       },
@@ -43,7 +43,7 @@
         v: s => {
           const on = BT.slice(0, s.f);
           return K.table('E', { ...TO, cell: (i, j) => { const hit = on.find(x => x.i === i && x.j === j); return { t: String(E[i][j]), c: hit ? (/keep/.test(hit.op) ? 'ok' : 'warnS') : (i === n && j === m ? 'hl' : '') }; } })
-            .concat([T('op', 20, 50, 60, 8, s.f ? on[on.length - 1].op : `ED = ${E[n][m]}`, 'pur pill', 3)]);
+            .concat([T('op', 20, 51.5, 60, 8, s.f ? on[on.length - 1].op : `ED = ${E[n][m]}`, 'pur pill', 3)]);
         },
         check: { type: 'num', q: 'Edit distance of "KATZE" and "SATZ"?', a: 2, why: 'Replace K by S, delete E.' },
       },

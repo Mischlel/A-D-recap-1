@@ -3,7 +3,7 @@
   const A = [5, 4, 10, 4, 2], b = 11, n = A.length;
   const Tb = []; for (let i = 0; i <= n; i++) { Tb.push([]); for (let s = 0; s <= b; s++) Tb[i][s] = s === 0 ? 1 : i === 0 ? 0 : (Tb[i - 1][s] || (s >= A[i - 1] && Tb[i - 1][s - A[i - 1]])) ? 1 : 0; }
   const BT = []; { let i = n, s = b; while (i > 0 && s > 0) { if (Tb[i - 1][s]) { BT.push({ i, s, take: false }); i--; } else { BT.push({ i, s, take: true }); s -= A[i - 1]; i--; } } BT.push({ i, s, end: true }); }
-  const TO = { rows: n + 1, cols: b + 1, x: 50 - (8 + 12 * 6.4) / 2, y: 5, cw: 5.8, ch: 6.2, gap: .6, rowLab: i => i ? `A[${i}]=${A[i - 1]}` : 'i=0', colLab: s => String(s), lw: 12, hfs: 2.4, fs: 2.8 };
+  const TO = { rows: n + 1, cols: b + 1, x: 50 - (8 + 12 * 6.4) / 2, y: 5, cw: 5.8, ch: 5.2, gap: .6, rowLab: i => i ? `A[${i}]=${A[i - 1]}` : 'i=0', colLab: s => String(s), lw: 12, hfs: 2.4, fs: 2.8 };
   const order = []; for (let i = 0; i <= n; i++) order.push(i);
 
   AD.module('dp', {
@@ -28,7 +28,7 @@
             <p>Fill row by row (play): each row is the previous one OR the previous one shifted right by $A[i]$.</p>`,
         st: { f: 0 }, sim: { n: n + 1, ms: 1100 },
         v: s => K.table('T', { ...TO, cell: (i, c) => i > s.f ? { t: '', c: 'ghost' } : { t: String(Tb[i][c]), c: Tb[i][c] ? (i === s.f ? 'okS' : 'ok') : (i === s.f ? 'hl' : '') } })
-          .concat(s.f > 0 ? [T('rule', 6, 50, 88, 8, `row ${s.f}: copy row ${s.f - 1}, plus row ${s.f - 1} shifted right by A[${s.f}] = ${A[s.f - 1]}`, 'panel', 2.8)] : [T('rule', 6, 50, 88, 8, 'row 0: only s = 0 is reachable', 'panel', 2.8)]),
+          .concat(s.f > 0 ? [T('rule', 6, 51.5, 88, 8, `row ${s.f}: copy row ${s.f - 1}, plus row ${s.f - 1} shifted right by A[${s.f}] = ${A[s.f - 1]}`, 'panel', 2.8)] : [T('rule', 6, 51.5, 88, 8, 'row 0: only s = 0 is reachable', 'panel', 2.8)]),
         tok: () => ({ title: 'Recurrence', toks: [['T(i,s)', 'blue'], '=', ['T(i−1,s)', 'pur'], '∨', ['T(i−1, s−A[i])', 'yel']] }),
       },
       {
@@ -39,7 +39,7 @@
           const on = BT.slice(0, s.f + 1);
           const used = on.filter(x => x.take).map(x => A[x.i - 1]);
           return K.table('T', { ...TO, cell: (i, c) => { const h = on.find(x => x.i === i && x.s === c); return { t: String(Tb[i][c]), c: h ? (h.take ? 'warnS' : h.end ? 'okS' : 'solid') : Tb[i][c] ? 'ok' : '' }; } })
-            .concat([T('used', 20, 50, 60, 8, 'used: ' + (used.join(' + ') || '—') + (s.f === BT.length - 1 ? ' = 11 ✓' : ''), 'pur pill', 3)]);
+            .concat([T('used', 20, 51.5, 60, 8, 'used: ' + (used.join(' + ') || '—') + (s.f === BT.length - 1 ? ' = 11 ✓' : ''), 'pur pill', 3)]);
         },
       },
       {

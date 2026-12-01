@@ -5,7 +5,7 @@
   // backtrack path
   const BT = []; { let i = n, j = m; while (i > 0 && j > 0) { BT.push([i, j, A[i - 1] === B[j - 1]]); if (A[i - 1] === B[j - 1]) { i--; j--; } else if (L[i - 1][j] >= L[i][j - 1]) i--; else j--; } }
   const lcsStr = BT.filter(x => x[2]).map(x => A[x[0] - 1]).reverse().join('');
-  const TO = { rows: n + 1, cols: m + 1, x: 24, y: 6, cw: 8, ch: 6.6, gap: .6, rowLab: i => i ? A[i - 1] : '∅', colLab: j => j ? B[j - 1] : '∅', lw: 6, hfs: 3 };
+  const TO = { rows: n + 1, cols: m + 1, x: 24, y: 6, cw: 8, ch: 5.4, gap: .6, rowLab: i => i ? A[i - 1] : '∅', colLab: j => j ? B[j - 1] : '∅', lw: 6, hfs: 3 };
   const order = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) order.push([i, j]);
 
   AD.module('dp', {
@@ -37,7 +37,7 @@
           const [ci, cj] = order[s.f];
           const dep = ci && cj ? (A[ci - 1] === B[cj - 1] ? [[ci - 1, cj - 1]] : [[ci - 1, cj], [ci, cj - 1]]) : [];
           return K.table('L', { ...TO, cell: (i, j) => { const k = i * (m + 1) + j; if (k > s.f) return { t: '', c: 'ghost' }; const isCur = i === ci && j === cj, isDep = dep.some(d => d[0] === i && d[1] === j); return { t: String(L[i][j]), c: isCur ? (ci && cj && A[ci - 1] === B[cj - 1] ? 'okS' : 'solid') : isDep ? 'warnS' : '' }; } })
-            .concat([T('rule', 4, 50, 92, 8, ci && cj ? (A[ci - 1] === B[cj - 1] ? `${A[ci - 1]} = ${B[cj - 1]}: diagonal + 1 = ${L[ci][cj]}` : `${A[ci - 1]} ≠ ${B[cj - 1]}: max(up, left) = ${L[ci][cj]}`) : 'base case: empty prefix ⇒ 0', 'panel', 2.8)]);
+            .concat([T('rule', 4, 51.5, 92, 8, ci && cj ? (A[ci - 1] === B[cj - 1] ? `${A[ci - 1]} = ${B[cj - 1]}: diagonal + 1 = ${L[ci][cj]}` : `${A[ci - 1]} ≠ ${B[cj - 1]}: max(up, left) = ${L[ci][cj]}`) : 'base case: empty prefix ⇒ 0', 'panel', 2.8)]);
         },
         tok: () => ({ title: 'Recurrence', toks: [['L(i,j)', 'blue'], '=', ['L(i−1,j−1)+1', 'green'], 'if aᵢ = bⱼ, else', ['max(L(i−1,j), L(i,j−1))', 'pur']] }),
       },
@@ -50,7 +50,7 @@
           const on = BT.slice(0, s.f);
           const got = on.filter(x => x[2]).map(x => A[x[0] - 1]).reverse().join('');
           return K.table('L', { ...TO, cell: (i, j) => { const hit = on.find(x => x[0] === i && x[1] === j); return { t: String(L[i][j]), c: hit ? (hit[2] ? 'okS' : 'warn') : (i === n && j === m ? 'hl' : '') }; } })
-            .concat([T('got', 30, 50, 40, 8, 'LCS so far: ' + (got || '—'), s.f === BT.length ? 'okS big' : 'pur big', 3.2)]);
+            .concat([T('got', 30, 51.5, 40, 8, 'LCS so far: ' + (got || '—'), s.f === BT.length ? 'okS big' : 'pur big', 3.2)]);
         },
         check: { type: 'num', q: 'Length of an LCS of "ABCBDAB" and "BDCABA"?', a: 4, hint: 'Try "BCBA" or "BDAB".', why: 'For example BCBA (classic textbook example).' },
       },
