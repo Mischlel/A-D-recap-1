@@ -102,7 +102,7 @@ window.AD = window.AD || {};
     reset: I('M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4'), play: I('M7 5l12 7-12 7z'), pause: I('M8 5v14M16 5v14', 2.6),
     trophy: I('M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'),
     spark: I('M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6'),
-    wave: I('M3 12c3-6 6 6 9 0s6 6 9 0'), still: I('M4 12h16'),
+    wave: I('M3 12c3-6 6 6 9 0s6 6 9 0'), menu: I('M4 7h16M4 12h16M4 17h16'), chev: I('M9 6l6 6-6 6'), home: I('M4 11l8-7 8 7v9H4zM10 20v-6h4v6'), still: I('M4 12h16'),
   };
 
   /* ---------- feedback ---------- */

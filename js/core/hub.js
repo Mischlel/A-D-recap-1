@@ -165,8 +165,83 @@
     m._esc = e => { if (e.key === 'Escape') close(); };
   }
 
+  /* ---------- navigation drawer (burger menu, toggled with Esc) ---------- */
+  const NAV_KEY = 'navOpen';
+  const openSet = new Set(AD.store.get(NAV_KEY, []));
+  let lastFocus = null;
+  const drawerOn = () => $('#drawer').classList.contains('on');
+  function group(key, cls, lineKids, bodyKids, i) {
+    const g = h('div.nv-grp' + (cls ? '.' + cls : '') + (openSet.has(key) ? '.open' : ''), { style: i != null ? { '--i': i } : null });
+    const tog = h('button.nv-tog', { html: AD.ICONS.chev, 'aria-label': 'Expand', 'aria-expanded': String(openSet.has(key)) });
+    tog.onclick = e => {
+      e.stopPropagation();
+      const on = g.classList.toggle('open'); tog.setAttribute('aria-expanded', String(on));
+      on ? openSet.add(key) : openSet.delete(key); AD.store.set(NAV_KEY, [...openSet]);
+    };
+    g.append(h('div.nv-line', null, [...lineKids, tog]), h('div.nv-body', null, [h('div', null, bodyKids)]));
+    return g;
+  }
+  function navTo(hash, e) { closeDrawer(false); AD.go(hash, { reveal: true, x: e && e.clientX, y: e && e.clientY }); }
+  function buildDrawer() {
+    const r = parse(location.hash);
+    const curStep = r.v === 'player' ? (r.i ?? 0) : null;
+    // the current hub and module are always unfolded
+    if (r.sid) openSet.add('h:' + r.sid);
+    if (r.v === 'player' && r.mid) openSet.add('m:' + r.sid + '/' + r.mid);
+    const body = h('div.dbody');
+    body.append(h('button.nv-row' + (r.v === 'home' ? '.cur' : ''), { onclick: e => navTo('#/', e) }, [h('span', { html: AD.ICONS.home.replace('<svg', '<svg width="20" height="20"') }), h('span.tx', { text: 'Home' })]));
+    AD.DATA.subs.forEach((s, si) => {
+      const pct = Math.round(AD.Prog.subFrac(s.id) * 100);
+      const hubRow = h('button.nv-row' + (r.v === 'subhub' && r.sid === s.id ? '.cur' : ''), { onclick: e => navTo('#/s/' + s.id, e) }, [
+        h('div', { html: AD.icon(s.shape, s.glyph) }).firstChild, h('span.tx', { html: fmt(s.title) }), h('span.meta', { text: pct + '%' }),
+      ]);
+      const mods = s.mods.map((m, mi) => {
+        const pr = AD.Prog.mod(s.id, m.id) || null, isCurMod = r.v === 'player' && r.sid === s.id && r.mid === m.id;
+        const modRow = h('button.nv-row' + (isCurMod ? '.cur' : ''), { onclick: e => navTo(`#/m/${s.id}/${m.id}`, e) }, [
+          h('span.num', { text: pr && pr.done ? '✓' : String(mi + 1) }), h('span.tx', { html: fmt(m.title) }),
+        ]);
+        const seen = pr ? pr.i : -1;
+        const steps = m.steps.map((st, k) => h('button.nv-row' + (isCurMod && curStep === k ? '.cur' : '') + (k <= seen ? '.seen' : ''), { onclick: e => navTo(`#/m/${s.id}/${m.id}/${k}`, e) }, [
+          h('span.dot'), h('span.tx', { html: st.q ? 'Quick check' : fmt(st.mile || st.t) }),
+        ]));
+        steps.push(h('button.nv-row' + (isCurMod && curStep === m.steps.length ? '.cur' : '') + (pr && pr.done ? '.seen' : ''), { onclick: e => navTo(`#/m/${s.id}/${m.id}/${m.steps.length}`, e) }, [h('span.dot'), h('span.tx', { text: 'Recap quiz' + (pr && pr.rt ? ` · ${pr.rs}/${pr.rt}` : '') })]));
+        return group('m:' + s.id + '/' + m.id, 'nv-mod' + (pr && pr.done ? '.done' : ''), [modRow], [h('div.nv-steps', null, steps)]);
+      });
+      const extra = h('div.nv-extra', null, [
+        s.master ? h('button.nv-row' + (r.v === 'master' && r.sid === s.id ? '.cur' : ''), { onclick: e => navTo('#/x/' + s.id, e) }, [h('span', { html: '★' }), h('span.tx', { text: 'Master quiz' })]) : null,
+        s.cheats ? h('button.nv-row', { onclick: () => { closeDrawer(false); sheet(s); } }, [h('span', { html: '∑' }), h('span.tx', { text: 'Formula sheet' })]) : null,
+      ]);
+      body.append(group('h:' + s.id, 'nv-hub.h-' + s.hue, [hubRow], [h('div.nv-mods', null, [...mods, extra])], si));
+    });
+    AD.store.set(NAV_KEY, [...openSet]);
+    return body;
+  }
+  function openDrawer() {
+    const d = $('#drawer'); lastFocus = document.activeElement;
+    d.innerHTML = '';
+    const panel = h('nav.dpanel', { 'aria-label': 'All hubs and modules' }, [
+      h('div.dhead', null, [h('h2', { text: 'All modules' }), h('span.hint', { html: '<kbd>Esc</kbd> to toggle' }), h('button.iconbtn', { html: AD.ICONS.x, title: 'Close (Esc)', 'aria-label': 'Close', onclick: () => closeDrawer() })]),
+      buildDrawer(),
+    ]);
+    d.append(h('div.dscrim', { onclick: () => closeDrawer() }), panel);
+    d.classList.add('on'); d.setAttribute('aria-hidden', 'false'); $('#navBtn').setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => {
+      const cur = panel.querySelectorAll('.nv-row.cur'), target = cur[cur.length - 1];
+      if (target) { target.scrollIntoView({ block: 'center' }); target.focus({ preventScroll: true }); }
+      else panel.querySelector('.nv-row').focus();
+    });
+  }
+  function closeDrawer(restore = true) {
+    const d = $('#drawer'); if (!drawerOn()) return;
+    d.classList.remove('on'); d.setAttribute('aria-hidden', 'true'); $('#navBtn').setAttribute('aria-expanded', 'false');
+    if (restore && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  AD.toggleNav = () => (drawerOn() ? closeDrawer() : openDrawer());
+
   /* ---------- boot ---------- */
   AD.start = function () {
+    $('#navBtn').innerHTML = AD.ICONS.menu;
+    $('#navBtn').onclick = () => AD.toggleNav();
     $('#brand').innerHTML = AD.icon('burst', 'A&D', 'style="width:34px;height:34px"') + '<span>A&amp;D Recap <small>mock exam hub</small></span>';
     $('#brand').onclick = () => AD.go('#/');
     $('#themeBtn').onclick = () => { const order = ['auto', 'light', 'dark']; const t = AD.store.get('theme', 'auto'); AD.store.set('theme', order[(order.indexOf(t) + 1) % 3]); applySettings(); };
@@ -174,6 +249,8 @@
     applySettings();
     addEventListener('keydown', e => {
       const m = $('#modal'); if (m.classList.contains('on')) { if (m._esc) m._esc(e); return; }
+      if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); if (document.activeElement && document.activeElement.blur && !drawerOn()) document.activeElement.blur(); AD.toggleNav(); return; }
+      if (drawerOn()) return; // keep arrow/number keys inside the menu while it is open
       if (current === 'player') AD.Player.key(e);
     });
     show(parse(location.hash));

@@ -24,6 +24,9 @@ Five hubs, 38 modules, one exam-style master quiz per hub.
 * **Master quiz** per hub: exam-style exercises with automatic correction, points (full on the first
   try, half on the second) and worked solutions. Proof/modelling parts use a model answer + checklist.
 * **Formula sheet** button on each hub page.
+* **Navigation menu** (burger button, or press `Esc` anywhere): every hub folds open to its modules,
+  every module to its steps and recap quiz, plus links to the master quiz and formula sheet.
+  It opens unfolded at your current position; `Esc` closes it again.
 
 Progress is stored in the browser (`localStorage`). Theme (auto/light/dark) and animation level can be
 toggled in the top bar.
