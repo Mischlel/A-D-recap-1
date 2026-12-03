@@ -95,33 +95,85 @@
     return F;
   }
 
-  /** Kruskal with union-find (relabel the smaller set) */
+  /** Kruskal with union-find (script: make / same / union, relabel the smaller set).
+      Per edge: a 'check' frame (same(u, v)?) and then a 'take' or 'skip' frame. */
   function kruskal(G) {
-    const rep = {}; Object.keys(G.nodes).forEach(v => rep[v] = v);
-    const members = {}; Object.keys(G.nodes).forEach(v => members[v] = [v]);
-    const sorted = G.edges.slice().sort((a, b) => a[2] - b[2] || (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), T = [], F = [];
-    F.push({ T: [], rep: { ...rep }, msg: 'sort edges by weight; every vertex is its own component' });
-    for (const e of sorted) {
+    const nodes = Object.keys(G.nodes).sort(), rep = {}, members = {}, cnt = {};
+    nodes.forEach(v => { rep[v] = v; members[v] = [v]; cnt[v] = 0; });
+    const sorted = G.edges.slice().sort((a, b) => a[2] - b[2] || (a[0] + a[1] < b[0] + b[1] ? -1 : 1));
+    const status = sorted.map(() => ''), T = [], F = [];
+    const snap = o => F.push(Object.assign({ T: T.slice(), rep: { ...rep }, members: AD.clone(members), cnt: { ...cnt }, status: status.slice(), sorted }, o));
+    snap({ phase: 'init', msg: 'make(V): every vertex is its own set · edges sorted by weight' });
+    sorted.forEach((e, i) => {
       const [u, v, w] = e;
-      if (rep[u] === rep[v]) { F.push({ T: T.slice(), rep: { ...rep }, e, skip: true, msg: `{${u},${v}} (${w}): same component ⇒ would close a cycle, skip` }); continue; }
-      let a = rep[u], b = rep[v]; if (members[a].length < members[b].length) [a, b] = [b, a];
-      members[b].forEach(x => { rep[x] = a; members[a].push(x); }); members[b] = [];
-      T.push(e); F.push({ T: T.slice(), rep: { ...rep }, e, msg: `{${u},${v}} (${w}): connects two components ⇒ take it, union` });
-    }
-    F.push({ T: T.slice(), rep: { ...rep }, end: true, msg: `MST weight ${T.reduce((a, e) => a + e[2], 0)}` });
+      status[i] = 'cur';
+      snap({ phase: 'check', e, i, msg: `{${u},${v}} (${w}): same(${u}, ${v})?  rep[${u}] = ${rep[u]}, rep[${v}] = ${rep[v]}` });
+      if (rep[u] === rep[v]) { status[i] = 'skip'; snap({ phase: 'skip', e, i, skip: true, msg: `rep[${u}] = rep[${v}] = ${rep[u]}: already connected ⇒ would close a cycle, skip` }); return; }
+      let a = rep[u], b = rep[v];
+      const sa = members[a].length, sb = members[b].length;
+      if (sa < sb) [a, b] = [b, a];
+      const moved = members[b].slice();
+      moved.forEach(x => { rep[x] = a; cnt[x]++; });
+      members[a] = members[a].concat(moved); members[b] = [];
+      T.push(e); status[i] = 'take';
+      snap({ phase: 'take', e, i, moved, a, b, sizes: [members[a].length - moved.length, moved.length], msg: `different sets ⇒ take {${u},${v}}; union relabels the smaller set {${moved.join(', ')}} → ${a}` });
+    });
+    snap({ phase: 'end', end: true, msg: `done: ${T.length} = n − 1 edges, MST weight ${T.reduce((a, e) => a + e[2], 0)}` });
     return F;
   }
-  /** Prim from s */
+
+  /** Prim from s with a binary min-heap keyed by d[v] and a position array pos[v].
+      Frames with sub: true are the inner steps of a heap operation (sift-up / sift-down);
+      the others show the state after each line of the pseudocode. */
   function prim(G, s) {
-    const inT = [s], T = [], F = [{ inT: [s], T: [], msg: `start at ${s}` }];
-    const nodes = Object.keys(G.nodes);
-    while (inT.length < nodes.length) {
-      let best = null;
-      G.edges.forEach(e => { const a = inT.includes(e[0]), b = inT.includes(e[1]); if (a !== b && (!best || e[2] < best[2])) best = e; });
-      T.push(best); inT.push(inT.includes(best[0]) ? best[1] : best[0]);
-      F.push({ inT: inT.slice(), T: T.slice(), e: best, msg: `cheapest edge leaving the tree: {${best[0]},${best[1]}} (${best[2]})` });
+    const nodes = Object.keys(G.nodes).sort(), d = {}, p = {}, pos = {}, H = [], S = [], T = [], F = [];
+    const ops = { ins: 0, ext: 0, dec: 0 };
+    nodes.forEach(v => { d[v] = Infinity; p[v] = null; }); d[s] = 0;
+    const snap = o => F.push(Object.assign({ H: H.slice(), pos: { ...pos }, d: { ...d }, p: { ...p }, S: S.slice(), T: T.slice(), inT: S.slice(), ops: { ...ops } }, o));
+    const swap = (i, j) => { [H[i], H[j]] = [H[j], H[i]]; pos[H[i]] = i; pos[H[j]] = j; };
+    const fd = x => x === Infinity ? '∞' : x;
+    function siftUp(i, rec) {
+      while (i > 0) {
+        const q = (i - 1) >> 1;
+        if (d[H[q]] <= d[H[i]]) { if (rec) snap({ sub: true, op: 'up', hi: [i, q], msg: `siftUp: parent ${H[q]} (${fd(d[H[q]])}) ≤ ${H[i]} (${d[H[i]]}) ⇒ stop` }); return; }
+        const x = H[i]; swap(i, q); i = q;
+        if (rec) snap({ sub: true, op: 'up', hi: [i], msg: `siftUp: ${x} (${d[x]}) < parent ⇒ swap, pos[${x}] = ${i + 1}` });
+      }
+      if (rec) snap({ sub: true, op: 'up', hi: [0], msg: `siftUp: ${H[0]} reached the root` });
     }
-    F.push({ inT: inT.slice(), T: T.slice(), end: true, msg: `MST weight ${T.reduce((a, e) => a + e[2], 0)}` });
+    function siftDown(i) {
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1; let m = i;
+        if (l < H.length && d[H[l]] < d[H[m]]) m = l;
+        if (r < H.length && d[H[r]] < d[H[m]]) m = r;
+        if (m === i) { snap({ sub: true, op: 'down', hi: [i], msg: H.length ? `siftDown: ${H[i]} (${fd(d[H[i]])}) ≤ its children ⇒ stop` : 'heap is empty' }); return; }
+        const x = H[i], y = H[m]; swap(i, m); i = m;
+        snap({ sub: true, op: 'down', hi: [i], msg: `siftDown: smaller child ${y} (${fd(d[y])}) < ${x} (${fd(d[x])}) ⇒ swap` });
+      }
+    }
+    nodes.forEach(v => { H.push(v); pos[v] = H.length - 1; ops.ins++; siftUp(H.length - 1, false); });
+    snap({ phase: 'init', msg: `d[${s}] = 0, all other keys ∞; insert all ${nodes.length} vertices into the min-heap` });
+    while (H.length) {
+      const u = H[0]; ops.ext++;
+      const last = H.pop(); delete pos[u];
+      S.push(u);
+      if (H.length) { H[0] = last; pos[last] = 0; }
+      snap({ sub: true, op: 'ext', cur: u, msg: H.length ? `extractMin: root ${u} (${d[u]}) leaves; last leaf ${last} moves to the root, pos[${last}] = 1` : `extractMin: root ${u} (${d[u]}) leaves; the heap is now empty` });
+      if (H.length) siftDown(0);
+      if (p[u] != null) T.push([p[u], u, d[u]]);
+      snap({ phase: 'ext', cur: u, e: p[u] != null ? [p[u], u] : null, msg: p[u] != null ? `extractMin → ${u} (key ${d[u]}): add edge {${p[u]},${u}} to T` : `extractMin → ${u} (key 0): start vertex, no edge yet` });
+      for (const v of succ(G, u)) {
+        if (S.includes(v)) continue;
+        const w = wOf(G, u, v);
+        if (w < d[v]) {
+          const old = d[v]; d[v] = w; p[v] = u; ops.dec++;
+          snap({ sub: true, op: 'dec', cur: u, e: [u, v], hi: [pos[v]], msg: `decreaseKey(${v}, ${w}): find ${v} via pos[${v}] = ${pos[v] + 1} in O(1), key ${fd(old)} → ${w}` });
+          siftUp(pos[v], true);
+          snap({ phase: 'dec', cur: u, e: [u, v], up: true, msg: `c(${u},${v}) = ${w} < d[${v}] = ${fd(old)} ⇒ d[${v}] = ${w}, p[${v}] = ${u}, decreaseKey` });
+        } else snap({ phase: 'cmp', cur: u, e: [u, v], msg: `c(${u},${v}) = ${w} ≥ d[${v}] = ${d[v]} ⇒ no change` });
+      }
+    }
+    snap({ phase: 'end', end: true, msg: `heap empty: MST weight ${T.reduce((a, e) => a + e[2], 0)} with ${ops.ext} × extractMin, ${ops.dec} × decreaseKey` });
     return F;
   }
 
