@@ -43,7 +43,7 @@ window.AD = window.AD || {};
       if (UPRIGHT.has(ch) && next === '(') return pre + ch;
       return pre + '<i class="v">' + ch + '</i>';
     })).join('');
-    return '<span class="m">' + s + '</span>';
+    return `<span class="m${src.length > 26 ? ' mw' : ''}">` + s + '</span>';
   }
   AD.fmt = function (s) {
     if (s == null) return '';

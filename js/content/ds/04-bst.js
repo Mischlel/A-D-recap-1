@@ -60,9 +60,9 @@
         v: s => {
           if (s.mode === 'sorted') {
             const out = []; for (let k = 1; k <= 7; k++) { out.push(T('bn' + k, 10 + (k - 1) * 11, 4 + (k - 1) * 7.4, 6.6, 6.6, k, 'round warn', 3)); if (k > 1) out.push(AD.Ln('bl' + k, 10 + (k - 2) * 11 + 3.3, 4 + (k - 2) * 7.4 + 6.4, 10 + (k - 1) * 11 + 3.3, 4 + (k - 1) * 7.4 + .2, 'color-mix(in srgb, var(--ink) 40%, transparent)', .4)); }
-            out.push(T('h', 60, 50, 36, 7, 'height 6 = n − 1', 'badS pill', 3)); return out;
+            out.push(T('h', 6, 49, 38, 7.5, 'height 6 = n − 1', 'badS pill', 3)); return out;
           }
-          return [...draw(build([4, 2, 6, 1, 3, 5, 7]), () => 'ok', { dy: 14 }), T('h', 60, 50, 36, 7, 'height 2 = log₂(n+1) − 1', 'okS pill', 3)];
+          return [...draw(build([4, 2, 6, 1, 3, 5, 7]), () => 'ok', { dy: 14 }), T('h', 26, 51, 48, 7, 'height 2 = log₂(n+1) − 1', 'okS pill', 3)];
         },
       },
       {

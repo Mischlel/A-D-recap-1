@@ -77,9 +77,10 @@
           const out = [];
           for (let n = 1; n <= 8; n++) {
             const a = Math.pow(2, n), b = n * n, sc = 0.16;
-            out.push(T('p' + n, 4 + (n - 1) * 11.6, 46 - Math.min(40, a * sc), 4.8, Math.min(40, a * sc), a > 99 ? '' : String(a), 'bar ' + (a > b ? 'okS' : 'badS') + (n === s.n ? ' ring' : ''), 2.2));
-            out.push(T('q' + n, 9.2 + (n - 1) * 11.6, 46 - Math.min(40, b * sc), 4.8, Math.min(40, b * sc), String(b), 'bar hl' + (n === s.n ? ' ring' : ''), 2.2));
-            out.push(T('x' + n, 4 + (n - 1) * 11.6, 47, 10, 4, 'n=' + n, 'lb', 2.3));
+            const ha = Math.max(3.6, Math.min(40, a * sc)), hb = Math.max(3.6, Math.min(40, b * sc));
+            out.push(T('p' + n, 4 + (n - 1) * 11.6, 45 - ha, 4.8, ha, a > 99 ? '' : String(a), 'bar ' + (a > b ? 'okS' : 'badS') + (n === s.n ? ' ring' : ''), 2.2));
+            out.push(T('q' + n, 9.2 + (n - 1) * 11.6, 45 - hb, 4.8, hb, String(b), 'bar hl' + (n === s.n ? ' ring' : ''), 2.2));
+            out.push(T('x' + n, 4 + (n - 1) * 11.6, 46.5, 10, 4, 'n=' + n, 'lb', 2.3));
           }
           out.push(T('lg1', 4, 53, 30, 5, '2ⁿ', 'okS pill', 2.6), T('lg2', 36, 53, 30, 5, 'n²', 'hl pill', 2.6));
           return out;

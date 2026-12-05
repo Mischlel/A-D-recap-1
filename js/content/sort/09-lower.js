@@ -5,9 +5,9 @@
   // decision tree for sorting a, b, c
   const L = (id, t) => ({ id, t, c: 'okS', w: 7.4, fs: 2.2 });
   const Q = (id, t, ch) => ({ id, t, box: 1, w: 8.4, fs: 2.4, ch });
-  const DT = Q('r', 'a<b?', [
-    Q('x', 'b<c?', [L('1', 'abc'), Q('y', 'a<c?', [L('2', 'acb'), L('3', 'cab')])]),
-    Q('u', 'a<c?', [L('4', 'bac'), Q('v', 'b<c?', [L('5', 'bca'), L('6', 'cba')])]),
+  const DT = Q('r', 'a &lt; b?', [
+    Q('x', 'b &lt; c?', [L('1', 'abc'), Q('y', 'a &lt; c?', [L('2', 'acb'), L('3', 'cab')])]),
+    Q('u', 'a &lt; c?', [L('4', 'bac'), Q('v', 'b &lt; c?', [L('5', 'bca'), L('6', 'cba')])]),
   ]);
   const BUCK = [3, 1, 4, 1, 5, 2, 6, 5, 3, 5];
 
@@ -81,9 +81,9 @@
             out.push(T('n' + i, 4, 10 + i * 8, 24, 6.8, r[0], 'tx r big', 3));
             [1, 2, 3].forEach(c => out.push(T('v' + i + c, 8 + c * 22, 10 + i * 8, 20, 6.8, r[c], c === colI ? (good(r[c]) ? 'okS' : 'badS') : '', 2.9, i * 40)));
           });
-          out.push(T('ft', 4, 59, 92, 3, '* plus recursion stack · comparisons of Insertion with binary search: O(n log n)', 'lb', 2.1));
           return out;
         },
+        cap: () => '* plus recursion stack · comparisons of Insertion with binary search: $O(n log n)$',
       },
     ],
     recap: [

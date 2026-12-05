@@ -76,13 +76,14 @@
         v: s => {
           const F = RB[s.f], out = [], N = 6;
           for (let i = 0; i < N; i++) {
-            const a = -Math.PI / 2 + i * 2 * Math.PI / N, x = 50 + 19 * Math.cos(a), y = 28 + 19 * Math.sin(a);
-            out.push(T('r' + i, x - 5, y - 4.5, 10, 9, F.A[i] == null ? '' : F.A[i], F.A[i] == null ? 'ghost' : i === F.hl ? 'warnS big' : 'hl big', 3.6));
-            out.push(T('ri' + i, x - 3 + Math.cos(a) * 9, y - 2 + Math.sin(a) * 8, 6, 4, String(i), 'lb', 2.4));
+            const a = -Math.PI / 2 + i * 2 * Math.PI / N, x = 50 + 18 * Math.cos(a), y = 26 + 14.5 * Math.sin(a);
+            out.push(T('r' + i, x - 4.7, y - 4, 9.4, 8, F.A[i] == null ? '' : F.A[i], F.A[i] == null ? 'ghost' : i === F.hl ? 'warnS big' : 'hl big', 3.4));
+            out.push(T('ri' + i, x - 3 + Math.cos(a) * 8.2, y - 1.8 + Math.sin(a) * 6.8, 6, 3.6, String(i), 'lb', 2.4));
           }
-          const ang = i => -Math.PI / 2 + i * 2 * Math.PI / N;
-          out.push(T('ph', 50 + 6 * Math.cos(ang(F.head)) - 4, 28 + 6 * Math.sin(ang(F.head)) - 2.5, 8, 5, 'head', 'blueS pill', 2.3));
-          out.push(T('pt', 50 + 11 * Math.cos(ang(F.tail)) - 4, 28 + 11 * Math.sin(ang(F.tail)) - 2.5, 8, 5, 'tail', 'purS pill', 2.3));
+          const ang = i => -Math.PI / 2 + i * 2 * Math.PI / N, same = F.head === F.tail;
+          const ha = ang(F.head), ta = ang(F.tail), ox = same ? 4.6 : 0;
+          out.push(T('ph', 50 + 6 * Math.cos(ha) - 4 + Math.sin(ha) * ox, 26 + 4.8 * Math.sin(ha) - 2.3 - Math.cos(ha) * ox, 8, 4.6, 'head', 'blueS pill', 2.3));
+          out.push(T('pt', 50 + (same ? 6 : 10) * Math.cos(ta) - 4 - Math.sin(ta) * ox, 26 + (same ? 4.8 : 7.2) * Math.sin(ta) - 2.3 + Math.cos(ta) * ox, 8, 4.6, 'tail', 'purS pill', 2.3));
           out.push(T('msg', 4, 53, 92, 7, F.msg, 'panel', 2.8));
           return out;
         },

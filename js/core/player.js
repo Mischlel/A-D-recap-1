@@ -30,7 +30,7 @@
       let el = old.get(key);
       if (el) old.delete(key); else { el = h('span'); el._key = key; el._fresh = true; }
       el.className = 'tok ' + (tk.c || '');
-      const html = fmt(tk.t); if (el._h !== html) { el.innerHTML = html; el._h = html; }
+      const html = fmt(tk.t); if (el._h !== html) { el.innerHTML = '<span>' + html + '</span>'; el._h = html; }
       next.push(el);
     });
     const bx = box.getBoundingClientRect();
@@ -87,7 +87,7 @@
     root = $('#player'); root.innerHTML = '';
     els.title = h('div.ptitle');
     els.cnt = h('span.cnt'); els.pills = h('div.pills');
-    els.reset = h('button.iconbtn', { title: 'Reset this step', html: AD.ICONS.reset, onclick: () => { resetStep(); } });
+    els.reset = h('button.iconbtn', { title: 'Reset this step', 'aria-label': 'Reset this step', html: AD.ICONS.reset, onclick: () => { resetStep(); } });
     els.top = h('div.ptop', null, [els.title, h('div.stepper', null, [els.cnt, els.pills, els.reset])]);
     els.stageHost = h('div'); els.ctl = h('div.ctl'); els.cap = h('div.cap', { 'aria-live': 'polite' }); els.miles = h('div.miles');
     els.scol = h('div.scol', null, [els.stageHost, els.ctl, els.cap, els.miles]);
@@ -156,7 +156,7 @@
     if (e.key === 'ArrowRight') { if (!els.next.disabled) { e.preventDefault(); next(); } }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
     else if (/^[1-6]$/.test(e.key)) { const c = root.querySelector('.qcard, .icheck'); if (c && c._keys) c._keys(+e.key - 1); }
-    else if (e.key === ' ' && cur() && cur().sim) { e.preventDefault(); toggleSim(); }
+    else if (e.key === ' ' && cur() && cur().sim && !(e.target && e.target.closest && e.target.closest('button, a, [role="button"], input, textarea, select'))) { e.preventDefault(); toggleSim(); }
     else if ((e.key === '.' || e.key === ',') && cur() && cur().sim) { e.preventDefault(); stepSim(e.key === '.' ? 1 : -1); }
   };
 
@@ -237,9 +237,9 @@
       els.ctl.append(wrap);
     });
     if (s.sim) {
-      const b = (ic, t, fn) => h('button', { html: ic, title: t, onclick: fn });
+      const b = (ic, t, fn) => h('button', { html: ic, title: t, 'aria-label': t, onclick: fn });
       els.simLbl = h('span.val');
-      els.playBtn = h('button.act', { html: '▶ Play', onclick: () => toggleSim() });
+      els.playBtn = h('button.act', { html: '▶ Play', 'aria-label': 'Play simulation', 'aria-pressed': 'false', onclick: () => toggleSim() });
       els.ctl.append(h('div.g', null, [
         h('div.seg', null, [b('⏮', 'Start', () => setFrame(0)), b('◀', 'Previous frame ( , )', () => stepSim(-1)), b('▶', 'Next frame ( . )', () => stepSim(1)), b('⏭', 'End', () => setFrame(simN() - 1))]),
         els.playBtn, els.simLbl,
@@ -261,14 +261,14 @@
   function playSim() {
     const s = cur(); if (!s || !s.sim) return;
     if ((s._st.f || 0) >= simN() - 1) s._st.f = 0, draw();
-    if (els.playBtn) els.playBtn.innerHTML = '❚❚ Pause';
+    if (els.playBtn) { els.playBtn.innerHTML = '❚❚ Pause'; els.playBtn.setAttribute('aria-label', 'Pause simulation'); els.playBtn.setAttribute('aria-pressed', 'true'); }
     simTimer = setInterval(() => {
       const c = cur(); if (!c || c !== s) return stopSim();
       if ((s._st.f || 0) >= simN() - 1) return stopSim();
       s._st.f = (s._st.f || 0) + 1; draw();
     }, s.sim.ms || 900);
   }
-  function stopSim() { if (simTimer) clearInterval(simTimer); simTimer = null; if (els.playBtn) els.playBtn.innerHTML = '▶ Play'; }
+  function stopSim() { if (simTimer) clearInterval(simTimer); simTimer = null; if (els.playBtn) { els.playBtn.innerHTML = '▶ Play'; els.playBtn.setAttribute('aria-label', 'Play simulation'); els.playBtn.setAttribute('aria-pressed', 'false'); } }
   function toggleSim() { simTimer ? stopSim() : playSim(); }
 
   /* ---------- standalone check step ---------- */
@@ -276,7 +276,7 @@
     root.classList.add('qmode'); els.reset.style.visibility = 'hidden';
     els.q.innerHTML = '';
     const wrap = h('div', { class: dir > 0 ? 'swap-in-r' : 'swap-in-l' }); els.q.append(wrap);
-    AD.Q.mount(wrap, s, { kicker: 'Quick check', optional: true, focus: true, onDone: () => pills() });
+    AD.Q.mount(wrap, s, { kicker: 'Quick check', optional: true, focus: matchMedia('(pointer: fine)').matches, onDone: () => pills() });
     els.next.textContent = idx === learnN() - 1 ? 'Recap quiz →' : 'Next'; els.next.disabled = false;
   }
 
@@ -318,7 +318,7 @@
     els.q.append(h('div.rqhead', null, [h('span', { text: `Question ${rq + 1} / ${R.length}` }), bar]));
     requestAnimationFrame(() => { bar.firstChild.style.width = ((rq + (q._st && q._st.done ? 1 : 0)) / R.length * 100) + '%'; });
     const wrap = h('div', { class: 'swap-in-r' }); els.q.append(wrap);
-    AD.Q.mount(wrap, q, { kicker: 'Recap · ' + (rq + 1), focus: true, onDone: () => { els.next.disabled = false; bar.firstChild.style.width = ((rq + 1) / R.length * 100) + '%'; } });
+    AD.Q.mount(wrap, q, { kicker: 'Recap · ' + (rq + 1), focus: matchMedia('(pointer: fine)').matches, onDone: () => { els.next.disabled = false; bar.firstChild.style.width = ((rq + 1) / R.length * 100) + '%'; } });
     els.next.textContent = rq === R.length - 1 ? 'See result' : 'Next question';
     els.next.disabled = !(q._st && q._st.done);
   }

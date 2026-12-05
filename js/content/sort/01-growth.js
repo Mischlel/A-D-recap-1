@@ -63,11 +63,11 @@
             AD.Arr('bus', 47, 17, 60, 17, 'var(--hc)', .5, { dash: '1 .8', flow: true }),
             T('cpu', 62, 10, 32, 14, F.cpu, 'panel wr mono', 2.9),
             T('cpuL', 62, 5.5, 32, 4, 'processor', 'lb', 2.6),
-            T('mL', 6, 36, 28, 9, 'current max m', 'lb l', 2.9),
-            T('m', 30, 36, 10, 9, F.m, F.done ? 'okS big' : 'hl big', 4),
+            T('mL', 6, 36, 23, 9, 'current max m', 'lb r', 2.9),
+            T('m', 31, 36, 10, 9, F.m, F.done ? 'okS big' : 'hl big', 4),
             T('opsL', 52, 36, 18, 9, 'operations', 'lb r', 2.9),
             T('ops', 71, 34, 20, 13, String(F.ops), 'solid big', 6.5),
-            T('foot', 6, 52, 88, 6, 'n numbers ⇒ about 2n operations ⇒ the runtime grows linearly', F.done ? 'ok' : 'lb', 2.8),
+            T('foot', 6, 51, 88, 8, 'n numbers ⇒ about 2n operations ⇒ the runtime grows linearly', (F.done ? 'ok' : 'lb') + ' wr', 2.7),
           ];
         },
         tok: s => ({ title: 'Machine vs. model', badge: 'constants cancel', toks: [['C₁', 'pur'], '·', ['T_model', 'blue'], '≤', ['T_machine', 'yel'], '≤', ['C₂', 'pur'], '·', ['T_model', 'blue']], note: 'C₁, C₂ depend on the machine, never on the input. That is why we only care about growth.' }),
@@ -82,7 +82,7 @@
         v: s => {
           const C = s.C, out = [...axes('n', 'value')], ymax = 90;
           out.push(curve('cf', n => C * n, 0, 21, ymax, 'var(--hc)', .7));
-          out.push(T('cfl', 74, 5, 22, 5, 'C·n = ' + C + 'n', 'hl pill', 2.9));
+          out.push(T('cfl', 15, 5, 22, 5, 'C·n = ' + C + 'n', 'hl pill', 2.9));
           for (let n = 1; n <= 20; n++) {
             const g = 3 * n + 20, ok = g <= C * n;
             out.push(T('d' + n, px(n, 0, 21) - 1.1, py(g, ymax) - 1.1, 2.2, 2.2, '', 'round ' + (ok ? 'okS' : 'badS'), 2, n * 12));

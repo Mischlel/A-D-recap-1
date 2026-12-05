@@ -79,15 +79,25 @@
       this.tiles = AD.h('div.tiles');
       host.append(this.svg, this.tiles);
       this.TM = new Map(); this.SM = new Map();
+      this._lastTiles = null; this._lastW = 0;
+      if (typeof ResizeObserver !== 'undefined') {
+        this._ro = new ResizeObserver(() => {
+          if (!host.isConnected || !this._lastTiles) return;
+          if (Math.abs(host.clientWidth - this._lastW) > 16) this.lay(this._lastTiles);
+        });
+        this._ro.observe(host);
+      }
     }
-    clear() { this.TM.forEach(e => e.remove()); this.TM.clear(); this.SM.forEach(e => { TW.delete(e); e.remove(); }); this.SM.clear(); }
+    clear() { this._lastTiles = null; this.TM.forEach(e => e.remove()); this.TM.clear(); this.SM.forEach(e => { TW.delete(e); e.remove(); }); this.SM.clear(); }
     render(items) {
       const flat = []; (function f(a) { a.forEach(x => Array.isArray(x) ? f(x) : x && flat.push(x)); })(items || []);
       this.lay(flat.filter(x => !x.kind)); this.slay(flat.filter(x => x.kind));
     }
     /* ---------- tiles ---------- */
     lay(items) {
+      this._lastTiles = items; this._lastW = this.host.clientWidth;
       const seen = new Set(), C = calm();
+      const sw = this.host.clientWidth, minFs = sw > 0 ? 8.5 / (sw / W) : 1.8;
       items.forEach(it => {
         seen.add(it.k); let el = this.TM.get(it.k); const fresh = !el;
         if (fresh) {
@@ -98,11 +108,15 @@
         let fs = it.fs || 3.6, cls = it.c || '';
         if (it.t != null && it.t !== '' && !/\b(wr|bar|round)\b/.test(cls)) {
           const plain = String(it.t).replace(/<[^>]+>|\$/g, '').replace(/_\{[^}]*\}|\^\{[^}]*\}/g, 'xx');
-          const est = plain.length * fs * (/mono|mathline/.test(cls) ? .62 : .52), avail = it.w * .92;
+          const isNum = /^[−\-+\d.,]+$/.test(plain.trim());
+          const factor = /mono|mathline/.test(cls) ? .62 : isNum ? .60 : .55;
+          const avail = Math.max(it.w * .6, it.w - fs * .48);
+          const est = plain.length * fs * factor;
           if (est > avail) {
-            const lines = Math.max(1, Math.floor(it.h / (fs * 1.22)));
-            if (lines >= 2) { cls += ' wr'; if (est > avail * lines) fs = Math.max(1.9, fs * avail * lines / est); }
-            else fs = Math.max(1.9, fs * avail / est);
+            const eff = Math.max(fs, minFs);
+            const lines = Math.max(1, Math.floor(it.h / (eff * 1.15)));
+            if (lines >= 2) { cls += ' wr'; if (est > avail * lines) fs = Math.max(1.8, fs * avail * lines / est); }
+            else { fs = Math.max(1.8, fs * avail / est); if (fs < minFs && it.w >= 35 && it.h >= 5) cls += ' wr'; }
           }
         }
         el.className = 't ' + cls + (it.on ? ' tap' : '');

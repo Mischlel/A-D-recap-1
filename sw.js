@@ -2,7 +2,7 @@
    Strategy: network-first for the app's own files (always fresh when online),
    falling back to the cache offline. Google Fonts are cache-first.
    On install it pre-caches every file referenced by index.html. */
-const VERSION = 'adhub-v2';
+const VERSION = 'adhub-v4';
 const FONT_CACHE = 'adhub-fonts';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 

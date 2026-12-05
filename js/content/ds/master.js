@@ -7,7 +7,7 @@
       {
         title: 'Runtime table', intro: 'Worst-case runtimes for a list of length $ℓ$ (for insertAfter/delete the memory location of $k$ is given).',
         parts: [
-          { type: 'cells', pts: 3, q: 'Fill in: write <code>1</code> for $O(1)$ and <code>l</code> for $O(ℓ)$.', cells: { heads: ['insert', 'get', 'insertAfter', 'delete'], rows: [{ l: 'array', a: ['1', '1', 'l', 'l'] }, { l: 'singly', a: ['l', 'l', '1', 'l'] }, { l: 'doubly', a: ['1', 'l', '1', '1'] }] }, norm: s => s.trim().toLowerCase().replace(/[o()\s]/g, '').replace(/ℓ|n/g, 'l'), why: 'Script Table 4.1.' },
+          { type: 'cells', pts: 3, q: 'Fill in: write <code>1</code> for $O(1)$ and <code>l</code> for $O(ℓ)$.', cells: { wide: true, heads: ['insert', 'get', 'insertAfter', 'delete'], rows: [{ l: 'array', a: ['1', '1', 'l', 'l'] }, { l: 'singly', a: ['l', 'l', '1', 'l'] }, { l: 'doubly', a: ['1', 'l', '1', '1'] }] }, norm: s => s.trim().toLowerCase().replace(/[o()\s]/g, '').replace(/ℓ|n/g, 'l'), why: 'Script Table 4.1.' },
         ],
         sol: '<p>Array: random access but shifting. Singly linked: rewiring is cheap, but no tail pointer (insert at end is $O(ℓ)$) and no predecessor (delete is $O(ℓ)$). Doubly linked: tail and prev pointers make insert and delete $O(1)$.</p>',
       },

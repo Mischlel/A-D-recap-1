@@ -56,7 +56,7 @@
           for (let r = 0; r <= s.f; r++) {
             const sz = n / Math.pow(2, r), w = 84 * sz / n;
             out.push(T('h' + r, 8, 5 + r * 5.8, Math.max(1.2, w), 4.6, w > 8 ? String(sz) : '', r === s.f ? 'solid' : 'hl', 2.6));
-            out.push(T('hr' + r, 8 + Math.max(1.2, w) + 1, 5 + r * 5.8, 16, 4.6, w > 8 ? '' : String(sz), 'tx l', 2.6));
+            if (w <= 8) out.push(T('hr' + r, 8 + Math.max(1.2, w) + 1, 5 + r * 5.8, 16, 4.6, String(sz), 'tx l', 2.6));
           }
           return out;
         },
@@ -89,8 +89,8 @@
           const leaves = Math.pow(s.b, 3);
           return [
             ...K.tree('kt', t, { x0: 3, x1: 97, y0: 6, dy: 13, nw: 4.6, nh: 5, fs: 2.4 }),
-            T('lv', 6, 38, 88, 5, `each "2" node splits into ${s.b} one-digit products ⇒ leaves = ${s.b}³ = ${leaves}`, 'lb', 2.7),
-            T('cmp', 16, 46, 68, 9, s.b === 4 ? 'n² = 64 one-digit products' : 'n^{log₂3} = 3^{log₂ 8} = 27 products', s.b === 4 ? 'bad big' : 'okS big', 3.2),
+            T('lv', 6, 37, 88, 7.5, `each "2" node splits into ${s.b} one-digit products ⇒ leaves = ${s.b}³ = ${leaves}`, 'lb wr', 2.6),
+            T('cmp', 14, 46.5, 72, 9.5, s.b === 4 ? 'n² = 64 one-digit products' : 'n^{log₂3} = 3^{log₂ 8} = 27 products', s.b === 4 ? 'bad big' : 'okS big', 3.2),
           ];
         },
         tok: s => ({ title: 'Recurrence', toks: [['T(n)', 'blue'], '=', [String(s.b), 'pur'], ['T(n/2)', 'blue'], '+', ['cn', 'yel'], '⇒', [s.b === 4 ? 'Θ(n²)' : 'Θ(n^{1.585})', s.b === 4 ? 'red' : 'green']] }),

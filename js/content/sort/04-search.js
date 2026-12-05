@@ -22,9 +22,9 @@
     id: 'r', t: 'b=A[3]?', box: 1, w: 11, ch: [
       { id: 'l3', t: '3', c: 'okS' },
       {
-        id: 'q1', t: 'b<A[3]?', box: 1, w: 11, ch: [
+        id: 'q1', t: 'b &lt; A[3]?', box: 1, w: 11, ch: [
           { id: 'q2', t: 'b=A[1]?', box: 1, w: 11, ch: [{ id: 'l1', t: '1', c: 'okS' }, { id: 'q3', t: 'b=A[2]?', box: 1, w: 11, ch: [{ id: 'l2', t: '2', c: 'okS' }, { id: 'n1', t: '✗', c: 'bad' }] }] },
-          { id: 'q4', t: 'b=A[5]?', box: 1, w: 11, ch: [{ id: 'l5', t: '5', c: 'okS' }, { id: 'q5', t: 'b<A[5]?', box: 1, w: 11, ch: [{ id: 'q6', t: 'b=A[4]?', box: 1, w: 11, ch: [{ id: 'l4', t: '4', c: 'okS' }, { id: 'n2', t: '✗', c: 'bad' }] }, { id: 'q7', t: 'b=A[6]?', box: 1, w: 11, ch: [{ id: 'l6', t: '6', c: 'okS' }, { id: 'n3', t: '✗', c: 'bad' }] }] }] },
+          { id: 'q4', t: 'b=A[5]?', box: 1, w: 11, ch: [{ id: 'l5', t: '5', c: 'okS' }, { id: 'q5', t: 'b &lt; A[5]?', box: 1, w: 11, ch: [{ id: 'q6', t: 'b=A[4]?', box: 1, w: 11, ch: [{ id: 'l4', t: '4', c: 'okS' }, { id: 'n2', t: '✗', c: 'bad' }] }, { id: 'q7', t: 'b=A[6]?', box: 1, w: 11, ch: [{ id: 'l6', t: '6', c: 'okS' }, { id: 'n3', t: '✗', c: 'bad' }] }] }] },
         ],
       },
     ],
@@ -92,7 +92,7 @@
         b: `<p>Each round does constant work $d$ and leaves at most $n/2$ candidates. With $T(1) = c$ and $n = 2^{k}$ (proof by induction in the script):</p>
             <div class="box thm"><span class="bt">Result</span>$T(n) ≤ d·log_2 n + c$ ⇒ $T(n) ≤ O(log n)$. At most $⌊log_2 n⌋ + 1$ comparisons with the middle element.</div>
             <p>Slide $n$: a million elements need only about 20 rounds.</p>`,
-        st: { k: 4 }, ctl: [{ k: 'k', l: 'n = 2^k, k =', o: [2, 4, 6, 10, 20] }],
+        st: { k: 4 }, ctl: [{ k: 'k', l: '$n = 2^k$, $k =$', o: [2, 4, 6, 10, 20] }],
         v: s => {
           const N = Math.pow(2, s.k), out = [];
           const show = Math.min(s.k, 10);
@@ -112,7 +112,7 @@
             <p>It needs a leaf for each of the $n$ positions <b>plus</b> one for "not found": at least $n + 1$ nodes. A binary tree of height $h$ has at most $2^{h+1} − 1 &lt; 2^{h+1}$ nodes, so</p>
             <div class="box thm"><span class="bt">Information-theoretic argument</span>$n + 1 &lt; 2^{h+1}$ ⇒ $h &gt; log_2(n+1) − 1$ ⇒ $Ω(log n)$. With $h$ yes/no answers you can only tell $2^{h}$ cases apart. Binary search is optimal.</div>`,
         st: {},
-        v: () => [...K.tree('dt', AD.clone(dtree), { x0: 2, x1: 98, y0: 5, dy: 11, nh: 5.4, fs: 2.3, nw: 5.4 }), T('cap', 2, 57, 50, 4.5, 'binary search on n = 6 (script Abb. 2.1)', 'lb l', 2.4)],
+        v: () => [...K.tree('dt', AD.clone(dtree), { x0: 2, x1: 98, y0: 4.5, dy: 9.6, nh: 5.0, fs: 2.2, nw: 5.0 }), T('cap', 2, 56.5, 58, 4.5, 'binary search on n = 6 (script Abb. 2.1)', 'lb l', 2.4)],
         tok: () => ({ title: 'Counting nodes', toks: [['n + 1', 'blue'], '≤', ['#nodes', ''], '<', ['2^{h+1}', 'pur'], '⇒', ['h > log₂(n+1) − 1', 'green']] }),
       },
     ],

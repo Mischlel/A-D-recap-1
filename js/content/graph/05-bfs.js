@@ -1,6 +1,6 @@
 (function () {
   const { T, K } = AD;
-  const G = { directed: true, nodes: { A: [8, 30], B: [28, 12], C: [28, 48], D: [48, 12], E: [48, 34], F: [68, 22], G: [68, 50], H: [90, 32] }, edges: [['A', 'B'], ['A', 'C'], ['B', 'D'], ['B', 'E'], ['C', 'E'], ['C', 'G'], ['D', 'F'], ['E', 'F'], ['G', 'H'], ['F', 'H']] };
+  const G = { directed: true, nodes: { A: [8, 26], B: [28, 10], C: [28, 42], D: [48, 10], E: [48, 29], F: [68, 18], G: [68, 43], H: [90, 28] }, edges: [['A', 'B'], ['A', 'C'], ['B', 'D'], ['B', 'E'], ['C', 'E'], ['C', 'G'], ['D', 'F'], ['E', 'F'], ['G', 'H'], ['F', 'H']] };
   const F = AD.GA.bfs(G, 'A');
   const DF = AD.GA.dfs(G, ['A']);
   const LCOL = ['solid', 'blueS', 'purS', 'warnS', 'okS'];

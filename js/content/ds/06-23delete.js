@@ -52,10 +52,10 @@
           const hl = {}; let n = G, i = s.i; const steps = [];
           while (!n.leaf) { hl[n.id] = 'solid'; const c = n.ch.map(X.leaves); let j = 0; while (j < c.length - 1 && i > c[j]) { i -= c[j]; j++; } steps.push(`counts (${c.join(', ')}) → child ${j + 1}, i = ${i}`); n = n.ch[j]; }
           hl[n.id] = 'okS';
-          const out = X.render(G, hl, { dy: 16 });
-          out.push(T('cnt', 30, 2, 40, 4.6, 'root counts: 2 · 3 · 3', 'lb', 2.6));
-          steps.forEach((t, k) => out.push(T('st' + k, 6, 40 + k * 7, 88, 6, t, 'panel', 2.7)));
-          out.push(T('res', 30, 55, 40, 6, `${s.i}-th smallest = ${n.k}`, 'okS pill', 2.9));
+          const out = X.render(G, hl, { y0: 6, dy: 13 });
+          out.push(T('cnt', 3, 3.5, 34, 5, 'root counts: 2 · 3 · 3', 'lb l', 2.5));
+          steps.forEach((t, k) => out.push(T('st' + k, 6, 38 + k * 7, 88, 6, t, 'panel', 2.7)));
+          out.push(T('res', 30, 53.5, 40, 6.5, `${s.i}-th smallest = ${n.k}`, 'okS pill', 2.9));
           return out;
         },
       },

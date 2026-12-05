@@ -13,9 +13,27 @@
   function applySettings() {
     const th = AD.store.get('theme', 'auto');
     if (th === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', th);
-    root.classList.toggle('calm', AD.store.get('motion', 'full') === 'calm');
+    const savedM = AD.store.get('motion', null);
+    root.classList.toggle('calm', savedM ? savedM === 'calm' : matchMedia('(prefers-reduced-motion: reduce)').matches);
     const tb = $('#themeBtn'); if (tb) { tb.innerHTML = th === 'dark' ? AD.ICONS.moon : th === 'light' ? AD.ICONS.sun : AD.ICONS.auto; tb.title = 'Theme: ' + th; }
     const mb = $('#motionBtn'); if (mb) { const calm = root.classList.contains('calm'); mb.innerHTML = calm ? AD.ICONS.still : AD.ICONS.wave; mb.title = calm ? 'Animations: reduced' : 'Animations: full'; }
+  }
+
+  let modalLastFocus = null;
+  function syncOverlayState() {
+    const open = drawerOn() || $('#modal').classList.contains('on');
+    root.classList.toggle('ov-open', open);
+    const hdr = $('header.topbar'), mn = $('main');
+    if (hdr) hdr.inert = open;
+    if (mn) mn.inert = open;
+  }
+  function closeModal(restore = true) {
+    const m = $('#modal');
+    if (!m.classList.contains('on')) return;
+    m.className = 'modal'; m.innerHTML = ''; m._esc = null;
+    syncOverlayState();
+    if (restore && modalLastFocus && modalLastFocus.focus) modalLastFocus.focus({ preventScroll: true });
+    modalLastFocus = null;
   }
 
   /* ---------- routing ---------- */
@@ -28,6 +46,7 @@
     return { v: 'home' };
   }
   function show(r) {
+    closeDrawer(false); closeModal(false);
     if (current === 'player' && r.v !== 'player') AD.Player.close();
     VIEWS.forEach(v => $('#' + v).classList.toggle('on', v === (r.v === 'final' ? 'master' : r.v)));
     current = r.v;
@@ -159,14 +178,20 @@
 
   /* ---------- formula sheet modal ---------- */
   function sheet(s) {
+    modalLastFocus = $('#drawer').contains(document.activeElement) ? lastFocus : document.activeElement;
     const m = $('#modal'); m.className = 'modal on h-' + s.hue; m.innerHTML = '';
-    const close = () => { m.className = 'modal'; m.innerHTML = ''; };
-    const sh = h('div.sheet', null, [
-      h('div.shtop', null, [h('div', { html: AD.icon(s.shape, s.glyph, 'style="width:42px;height:42px"') }).firstChild, h('h2', { html: 'Formula sheet · ' + fmt(s.title) }), h('button.iconbtn.x', { html: AD.ICONS.x, title: 'Close', onclick: close })]),
-      ...s.cheats.map((c, i) => h('div.fcard', { style: { animationDelay: (i * 50) + 'ms' } }, [h('h3', { html: fmt(c.t) }), h('div', { html: fmt(c.b) })])),
+    const closeBtn = h('button.iconbtn.x', { html: AD.ICONS.x, title: 'Close', 'aria-label': 'Close', onclick: () => closeModal() });
+    const sh = h('div.sheet', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'modalTitle' }, [
+      h('div.shtop', null, [h('div', { html: AD.icon(s.shape, s.glyph, 'style="width:42px;height:42px"') }).firstChild, h('h2#modalTitle', { html: 'Formula sheet · ' + fmt(s.title) }), closeBtn]),
+      ...s.cheats.map((c, i) => {
+        const bodyHtml = fmt(c.b).replace(/<table\b[\s\S]*?<\/table>/g, tbl => `<div class="ftbl-wrap">${tbl}</div>`);
+        return h('div.fcard', { style: { animationDelay: (i * 50) + 'ms' } }, [h('h3', { html: fmt(c.t) }), h('div', { html: bodyHtml })]);
+      }),
     ]);
-    m.append(h('div.scrim', { onclick: close }), sh);
-    m._esc = e => { if (e.key === 'Escape') close(); };
+    m.append(h('div.scrim', { onclick: () => closeModal() }), sh);
+    m._esc = e => { if (e.key === 'Escape') { e.preventDefault(); closeModal(); } };
+    syncOverlayState();
+    requestAnimationFrame(() => closeBtn.focus({ preventScroll: true }));
   }
 
   /* ---------- final quiz (cross-topic exam simulation) ---------- */
@@ -283,10 +308,12 @@
     _idx = [];
     AD.DATA.subs.forEach(s => s.mods.forEach((m, mi) => {
       const steps = m.steps.map((st, k) => {
-        const t = plain(st.q ? 'Quick check' : (st.mile ? st.mile + ' ' : '') + (st.t || ''));
+        const title = plain(st.q ? 'Quick check' : (st.t || ''));
+        const mile = plain(st.mile || '');
+        const t = mile && !title.toLowerCase().startsWith(mile.toLowerCase()) ? (title ? `${mile} · ${title}` : mile) : (title || mile);
         let L = ''; try { const o = typeof st.lad === 'function' ? st.lad({ f: 0 }, {}) : st.lad; if (o) L = (o.title || '') + ' ' + (o.lines || []).map(ladText).join(' '); } catch (e) { }
         const body = plain((st.b || '') + ' ' + L);
-        return { k, t, tl: t.toLowerCase(), body, bl: body.toLowerCase() };
+        return { k, t, tl: (mile + ' ' + title).toLowerCase(), body, bl: body.toLowerCase() };
       });
       const head = plain(m.title), meta = plain((m.sub || '') + ' ' + (m.tags || []).join(' ') + ' ' + s.title);
       const hay = (head + ' ' + meta).toLowerCase();
@@ -305,8 +332,9 @@
         const tit = e.hl.includes(t), meta = e.ml.includes(t);
         const sh = e.steps.filter(x => x.tl.includes(t) || x.bl.includes(t));
         if (!tit && !meta && !sh.length) { ok = false; break; }
-        score += (tit ? 12 : 0) + (meta ? 5 : 0);
-        sh.forEach(x => { score += x.tl.includes(t) ? 4 : 1; if (!hit.includes(x)) hit.push(x); });
+        const wb = new RegExp('(?:^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        score += (tit ? (wb.test(e.hl) ? 18 : 12) : 0) + (meta ? (wb.test(e.ml) ? 8 : 5) : 0);
+        sh.forEach(x => { score += x.tl.includes(t) ? (wb.test(x.tl) ? 7 : 4) : (wb.test(x.bl) ? 3 : 1); if (!hit.includes(x)) hit.push(x); });
       }
       if (!ok) return;
       const cnt = x => toks.filter(t => x.tl.includes(t) || x.bl.includes(t)).length;
@@ -347,24 +375,27 @@
   }
   function focusSearch() { const i = document.querySelector('#drawer .dsearch input'); if (i) { i.focus(); i.select(); } }
 
+  let suppressF = false;
   function openDrawer(searchFirst) {
     const d = $('#drawer'); lastFocus = document.activeElement;
     d.innerHTML = '';
     const holder = h('div.dsw', null, [buildDrawer()]);
     const input = h('input', { type: 'search', placeholder: 'Search topics, theorems, algorithms…', 'aria-label': 'Search modules', autocomplete: 'off', spellcheck: 'false' });
-    input.oninput = () => { const q = input.value.trim(); holder.innerHTML = ''; holder.append(q ? searchPane(q) : buildDrawer()); };
+    input.addEventListener('beforeinput', ev => { if (suppressF && (ev.data === 'f' || ev.data === 'F')) { ev.preventDefault(); suppressF = false; } });
+    input.oninput = () => { if (suppressF && (input.value === 'f' || input.value === 'F')) { input.value = ''; suppressF = false; return; } suppressF = false; const q = input.value.trim(); holder.innerHTML = ''; holder.append(q ? searchPane(q) : buildDrawer()); };
     input.onkeydown = ev => {
-      if (ev.key === 'Escape' && input.value) { ev.stopPropagation(); ev.preventDefault(); input.value = ''; input.oninput(); }
+      if (ev.key === 'Escape') { ev.stopPropagation(); ev.preventDefault(); if (input.value) { input.value = ''; input.oninput(); } else closeDrawer(); }
       else if (ev.key === 'ArrowDown') { const f = holder.querySelector('.nv-row'); if (f) { ev.preventDefault(); f.focus(); } }
       else if (ev.key === 'Enter') { const f = holder.querySelector('.rstep, .rmod'); if (f) { ev.preventDefault(); f.click(); } }
     };
-    const panel = h('nav.dpanel', { 'aria-label': 'All hubs and modules' }, [
-      h('div.dhead', null, [h('h2', { text: 'All modules' }), h('span.hint', { html: '<kbd>Esc</kbd> toggle · <kbd>F</kbd> search' }), h('button.iconbtn', { html: AD.ICONS.x, title: 'Close (Esc)', 'aria-label': 'Close', onclick: () => closeDrawer() })]),
+    const panel = h('nav.dpanel', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'drawerTitle' }, [
+      h('div.dhead', null, [h('h2#drawerTitle', { text: 'All modules' }), h('span.hint', { html: '<kbd>Esc</kbd> toggle · <kbd>F</kbd> search' }), h('button.iconbtn', { html: AD.ICONS.x, title: 'Close (Esc)', 'aria-label': 'Close', onclick: () => closeDrawer() })]),
       h('div.dsearch', null, [h('span.si', { html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' }), input, h('kbd', { text: 'F' })]),
       holder,
     ]);
     d.append(h('div.dscrim', { onclick: () => closeDrawer() }), panel);
     d.classList.add('on'); d.setAttribute('aria-hidden', 'false'); $('#navBtn').setAttribute('aria-expanded', 'true');
+    syncOverlayState();
     requestAnimationFrame(() => {
       if (searchFirst) { input.focus(); return; }
       const cur = panel.querySelectorAll('.nv-row.cur'), target = cur[cur.length - 1];
@@ -375,6 +406,7 @@
   function closeDrawer(restore = true) {
     const d = $('#drawer'); if (!drawerOn()) return;
     d.classList.remove('on'); d.setAttribute('aria-hidden', 'true'); $('#navBtn').setAttribute('aria-expanded', 'false');
+    syncOverlayState();
     if (restore && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
   AD.toggleNav = () => (drawerOn() ? closeDrawer() : openDrawer());
@@ -391,11 +423,12 @@
     if (isIOS) btn.hidden = false; // Safari has no install prompt: show instructions instead
     btn.onclick = async () => {
       if (deferred) { deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') btn.hidden = true; deferred = null; return; }
+      modalLastFocus = document.activeElement;
       const m = $('#modal'); m.className = 'modal on'; m.innerHTML = '';
-      const close = () => { m.className = 'modal'; m.innerHTML = ''; };
+      const closeBtn = h('button.iconbtn.x', { html: AD.ICONS.x, title: 'Close', 'aria-label': 'Close', onclick: () => closeModal() });
       const share = '<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      m.append(h('div.scrim', { onclick: close }), h('div.sheet', null, [
-        h('div.shtop', null, [h('h2', { text: 'Install on your ' + (isIOS ? 'iPad / iPhone' : 'device') }), h('button.iconbtn.x', { html: AD.ICONS.x, title: 'Close', onclick: close })]),
+      m.append(h('div.scrim', { onclick: () => closeModal() }), h('div.sheet', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'modalTitle' }, [
+        h('div.shtop', null, [h('h2#modalTitle', { text: 'Install on your ' + (isIOS ? 'iPad / iPhone' : 'device') }), closeBtn]),
         isIOS ? h('ol.ios-steps', null, [
           h('li', { html: `Open this page in <b>Safari</b>.` }),
           h('li', { html: `Tap the <b>Share</b> button ${share} (top right on iPad).` }),
@@ -406,7 +439,9 @@
           h('li', { html: 'Click the install icon in the address bar, or the browser menu → <b>Install A&amp;D Recap</b>.' }),
         ]),
       ]));
-      m._esc = e => { if (e.key === 'Escape') close(); };
+      m._esc = e => { if (e.key === 'Escape') { e.preventDefault(); closeModal(); } };
+      syncOverlayState();
+      requestAnimationFrame(() => closeBtn.focus({ preventScroll: true }));
     };
   }
 
@@ -420,13 +455,20 @@
     $('#themeBtn').onclick = () => { const order = ['auto', 'light', 'dark']; const t = AD.store.get('theme', 'auto'); AD.store.set('theme', order[(order.indexOf(t) + 1) % 3]); applySettings(); };
     $('#motionBtn').onclick = () => { AD.store.set('motion', root.classList.contains('calm') ? 'full' : 'calm'); applySettings(); AD.toast(root.classList.contains('calm') ? 'Animations reduced' : 'Full animations on ✨'); };
     applySettings();
+    addEventListener('keyup', e => { if (e.key === 'f' || e.key === 'F') suppressF = false; });
     addEventListener('keydown', e => {
       const m = $('#modal'); if (m.classList.contains('on')) { if (m._esc) m._esc(e); return; }
       const tg = e.target, typing = tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable);
-      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { e.preventDefault(); if (drawerOn()) focusSearch(); else openDrawer(true); return; }
+      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) {
+        e.preventDefault();
+        suppressF = true; setTimeout(() => { suppressF = false; }, 120);
+        if (drawerOn()) focusSearch(); else openDrawer(true);
+        return;
+      }
       if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); if (document.activeElement && document.activeElement.blur && !drawerOn()) document.activeElement.blur(); AD.toggleNav(); return; }
       if (drawerOn()) return; // keep arrow/number keys inside the menu while it is open
       if (current === 'player') AD.Player.key(e);
+      else if (current === 'master' || current === 'final') AD.Master.key(e);
     });
     show(parse(location.hash));
   };

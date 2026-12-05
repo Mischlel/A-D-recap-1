@@ -17,7 +17,7 @@
   background: var(--tile); border-radius: 18px; padding: 13px 16px; cursor: pointer; min-height: 54px;
   font-size: 17px; line-height: 1.45; transition: background .25s, border-color .25s, transform .25s var(--spring), opacity .3s;
 }
-.opt:hover:not(:disabled) { border-color: var(--hc); transform: translateX(4px); }
+.opt:active:not(:disabled) { transform: scale(.99); }
 .opt kbd { flex: none; width: 26px; height: 26px; display: grid; place-items: center; padding: 0; margin-top: 1px; }
 .opt.ok { background: var(--green-c); color: var(--green-on); border-color: var(--green); }
 .opt.no { background: var(--red-c); color: var(--red-on); opacity: .75; }
@@ -38,19 +38,20 @@
 input.ok, .cellin.ok { border-color: var(--green); background: var(--green-c); color: var(--green-on); }
 input.no, .cellin.no { border-color: var(--red); }
 .qb { border: 0; border-radius: 999px; min-height: 52px; padding: 0 24px; font-weight: 500; cursor: pointer; background: var(--hc); color: var(--bg); transition: transform .25s var(--spring); }
-.qb:hover:not(:disabled) { transform: scale(1.04); }
+.qb:active:not(:disabled) { transform: scale(.97); }
 .qb.sec { background: var(--tile); color: var(--ink); }
 .qb:disabled { opacity: .4; cursor: default; }
 .qb.small { min-height: 40px; padding: 0 16px; font-size: 14.5px; }
 
 /* cells (array / table fill) */
-.cells { display: grid; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding: 4px 2px; }
-.cells .crow { display: flex; gap: 6px; align-items: center; }
-.cells .clab { font: 13px var(--mono); color: var(--mut); min-width: 4.5em; text-align: right; padding-right: 6px; }
-.cells .chead { width: 58px; text-align: center; font: 12px var(--mono); color: var(--mut); }
-.cellin { width: 58px; text-align: center; padding: 6px 2px; font-size: 17px; min-height: 46px; border-radius: 12px; }
+.cells { display: grid; gap: 8px; margin-bottom: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 4px 2px 8px; }
+.cells .crow { display: flex; gap: 6px; align-items: center; width: max-content; min-width: 100%; }
+.cells .clab { font: 13px var(--mono); color: var(--mut); min-width: 4.5em; text-align: right; padding-right: 6px; flex: none; }
+.cells .chead { width: 58px; text-align: center; font: 12px var(--mono); color: var(--mut); flex: none; }
+.cells .chead.wide { width: 96px; }
+.cellin { width: 58px; text-align: center; padding: 6px 2px; font-size: 17px; min-height: 46px; border-radius: 12px; flex: none; }
 .cellin.fixed { background: var(--bg); border-color: transparent; color: var(--mut); }
-.cellin.wide { width: 88px; }
+.cellin.wide { width: 96px; }
 
 /* order (tap to build a sequence) */
 .pool, .seqline { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; align-items: center; }
@@ -62,7 +63,7 @@ input.no, .cellin.no { border-color: var(--red); }
   border: 0; border-radius: 12px; min-height: 42px; padding: 0 14px; cursor: pointer; font: 500 16px var(--mono);
   background: var(--tile); box-shadow: inset 0 0 0 1px var(--tline); transition: transform .3s var(--spring), opacity .3s, background .3s;
 }
-.chipb:hover:not(:disabled) { transform: translateY(-3px); }
+.chipb:active:not(:disabled) { transform: scale(.96); }
 .chipb.used { opacity: .25; pointer-events: none; }
 .seqline .chipb { background: var(--hcc); color: var(--hon); box-shadow: none; }
 .pool { margin-bottom: 12px; }
@@ -97,9 +98,10 @@ input.no, .cellin.no { border-color: var(--red); }
 .mlayout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; padding-bottom: 120px; }
 .mnav { position: sticky; top: 80px; display: grid; gap: 6px; }
 .mnav button {
-  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center;
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center;
   padding: 9px 12px; border-radius: 14px; font-size: 14.5px; transition: background .25s;
 }
+.mnav button > span:nth-child(2) { overflow-wrap: anywhere; }
 .mnav button:hover { background: var(--soft); }
 .mnav button.cur { background: var(--hcc); color: var(--hon); }
 .mnav button .n { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--soft); font: 500 13px var(--mono); }
@@ -117,13 +119,27 @@ input.no, .cellin.no { border-color: var(--red); }
 .ex .sol h4 { font-size: 14px; color: var(--hc); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
 .ex .sol p { margin: 0 0 8px; }
 .ex .sol pre { font: 14px/1.5 var(--mono); background: var(--soft); border-radius: 12px; padding: 10px 14px; overflow-x: auto; margin: 6px 0; }
-.text-answer { width: 100%; min-height: 120px; font: 15px/1.5 var(--font); padding: 12px 14px; border-radius: 16px; border: 2px solid var(--tline); background: var(--tile); color: var(--ink); resize: vertical; }
+.text-answer { width: 100%; min-height: 120px; font: 16px/1.5 var(--font); padding: 12px 14px; border-radius: 16px; border: 2px solid var(--tline); background: var(--tile); color: var(--ink); resize: vertical; }
 .selfcheck { display: grid; gap: 6px; margin-top: 10px; }
 .selfcheck label { display: flex; gap: 10px; align-items: flex-start; background: var(--bg); padding: 10px 12px; border-radius: 12px; cursor: pointer; font-size: 15px; }
 .selfcheck input { accent-color: var(--green); width: 18px; height: 18px; margin-top: 2px; flex: none; }
 
 @media (max-width: 860px) {
   .mlayout { grid-template-columns: minmax(0, 1fr); }
-  .mnav { position: static; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .mnav { position: static; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
   .mnav .sum { grid-column: 1 / -1; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .opt:hover:not(:disabled) { border-color: var(--hc); transform: translateX(4px); }
+  .qb:hover:not(:disabled) { transform: scale(1.04); }
+  .chipb:hover:not(:disabled) { transform: translateY(-3px); }
+}
+@media (hover: none) and (pointer: coarse) {
+  .opt kbd { display: none; }
+}
+@media (pointer: coarse) {
+  .chipb { min-height: 44px; min-width: 44px; }
+  .qb.small { min-height: 44px; }
+  .mnav button { min-height: 44px; }
+  .selfcheck label { min-height: 44px; align-items: center; }
 }

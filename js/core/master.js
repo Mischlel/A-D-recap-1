@@ -102,10 +102,12 @@
       const S = new AD.Stage(f.firstChild); f.firstChild.style.aspectRatio = ex.figAspect || '100 / 52'; f.firstChild.style.background = 'var(--bg)';
       requestAnimationFrame(() => S.render(ex.fig()));
     }
+    const mcCount = ex.parts.filter(p => p.type === 'mc' || p.type === 'multi').length;
+    const fine = matchMedia('(pointer: fine)').matches;
     ex.parts.forEach((p, j) => {
       const holder = h('div', { style: { animationDelay: (j * 80) + 'ms' } });
       els.main.append(holder);
-      AD.Q.mount(holder, p, { flat: true, focus: true, kicker: ex.parts.length > 1 ? 'Part ' + String.fromCharCode(97 + j) + ')' : 'Your answer', pts: partPts(p), onDone: () => { navPaint(); maybeSol(); save(); } });
+      AD.Q.mount(holder, p, { flat: true, focus: j === 0 && fine, noKeys: mcCount > 1, kicker: ex.parts.length > 1 ? 'Part ' + String.fromCharCode(97 + j) + ')' : 'Your answer', pts: partPts(p), onDone: () => { navPaint(); maybeSol(); save(); } });
     });
     let solBtn = null;
     if (ex.sol) {
@@ -115,8 +117,18 @@
     }
     if (ex.link) els.main.append(h('button.qb.sec', { html: 'Revise: ' + fmt(ex.link.label) + ' →', style: { marginLeft: '8px' }, onclick: () => AD.go(ex.link.hash) }));
     function maybeSol() { if (solBtn && exDone(ex) && solBtn.isConnected) solBtn.textContent = 'Show the full worked solution'; }
-    if (!first) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!first) window.scrollTo({ top: 0, behavior: document.documentElement.classList.contains('calm') ? 'auto' : 'smooth' });
   }
+  M.key = function (e) {
+    if (!cfg || !root || !root.classList.contains('on')) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (/^[1-6]$/.test(e.key)) {
+      const cards = AD.$$('.qcard', els.main).filter(c => c._keys);
+      const hit = cards.length === 1 ? cards[0] : (e.target && e.target.closest && e.target.closest('.qcard'));
+      if (hit && hit._keys) { e.preventDefault(); hit._keys(+e.key - 1); }
+    }
+  };
   function save() {
     if (!cfg.exercises.every(exDone)) return;
     if (cfg.timer && !cfg.state.stop) cfg.state.stop = Date.now();

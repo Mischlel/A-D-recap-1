@@ -74,7 +74,7 @@
         b: `<p>On every level of the recursion tree, the merges together touch each of the $n$ elements:</p>
             <ul><li>at most $n$ comparisons (each comparison outputs one element),</li><li>exactly $2n$ copy operations: every element goes into $B$ and back to $A$.</li></ul>
             <p>For $n = 2^{k}$ there are $k + 1 = log_2 n + 1$ levels (top level to leaves), so the total is $O(n log n)$ comparisons and copies.</p>`,
-        st: { k: 3 }, ctl: [{ k: 'k', l: 'n = 2^k, k =', o: [2, 3, 4] }],
+        st: { k: 3 }, ctl: [{ k: 'k', l: '$n = 2^k$, $k =$', o: [2, 3, 4] }],
         v: s => {
           const N = Math.pow(2, s.k), out = [];
           for (let l = 0; l <= s.k; l++) {

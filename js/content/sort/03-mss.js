@@ -5,7 +5,7 @@
   const sum = (i, j) => A.slice(i, j + 1).reduce((a, b) => a + b, 0);
   const pre = [0]; A.forEach((v, i) => pre.push(pre[i] + v));
   const signC = v => v >= 0 ? 'ok' : 'bad';
-  const CO = { y: 16, w: 9, h: 9, gap: 1, idx: true };
+  const CO = { y: 16, w: 9, h: 9, gap: 1, idx: true, fs: 3.2 };
   const bracket = (k, i, j, y, label, c) => {
     const xa = K.cellX(n, i, CO) - 4.5, xb = K.cellX(n, j, CO) + 4.5;
     return K.span(k, xa, xb, y, label, c || 'var(--hc)', false);
@@ -52,7 +52,7 @@
             T('cnt', 14, 50, 72, 6, `interval ${s.f + 1} of ${PAIRS.length} = n(n+1)/2`, 'lb', 2.8),
           ];
         },
-        lad: s => ({ title: 'MSS-Naiv', lines: ['maxS ← 0', 'for i ← 1 … n do', '  for j ← i … n do', '    S ← a_i + … + a_j     ▷ j−i additions', '    maxS ← max(maxS, S)', 'return maxS'], hl: [3, 4] }),
+        lad: s => ({ title: 'MSS-Naiv', lines: ['maxS ← 0', 'for i ← 1 … n do', '  for j ← i … n do', '    S ← a_{i} + … + a_{j}   ▷ j−i additions', '    maxS ← max(maxS, S)', 'return maxS'], hl: [3, 4] }),
         tok: () => ({ title: 'Additions', toks: [['Σ_{i} Σ_{j≥i} (j−i)', 'blue'], '=', ['Θ(n³)', 'red']] }),
       },
       {
@@ -64,14 +64,14 @@
           const i = Math.min(s.i, s.j), j = Math.max(s.i, s.j);
           const P = pre.slice(1);
           return [
-            T('al', 1, 9, 8, 9, 'a', 'lb', 3),
-            ...K.cells('a', A, { y: 9, w: 9, h: 9, gap: 1, cls: (k, x) => k >= i && k <= j ? 'hl' : '' }),
-            T('pl', 1, 24, 8, 9, 'S', 'lb', 3),
-            ...K.cells('p', P, { y: 24, w: 9, h: 9, gap: 1, idx: true, cls: k => k === j ? 'solid' : k === i - 1 ? 'warnS' : '' }),
+            T('al', 1, 9, 7.5, 9, 'a', 'lb r', 3),
+            ...K.cells('a', A, { x: 9.5, y: 9, w: 8.6, h: 9, gap: 1, fs: 3.1, cls: (k, x) => k >= i && k <= j ? 'hl' : '' }),
+            T('pl', 1, 24, 7.5, 9, 'S', 'lb r', 3),
+            ...K.cells('p', P, { x: 9.5, y: 24, w: 8.6, h: 9, gap: 1, fs: 3.1, idx: true, cls: k => k === j ? 'solid' : k === i - 1 ? 'warnS' : '' }),
             T('eq', 12, 44, 76, 11, `S_${j + 1} − S_${i} = ${pre[j + 1]} − ${pre[i]} = ${pre[j + 1] - pre[i]}`.replace(/_(\d+)/g, '_{$1}'), 'okS big', 3.6),
           ];
         },
-        lad: () => ({ title: 'MSS-Präfix', lines: ['S_{0} ← 0;  for j: S_{j} ← S_{j−1} + a_j', 'for i ← 1 … n do', '  for j ← i … n do', '    maxS ← max(maxS, S_j − S_{i−1})'], hl: [3] }),
+        lad: () => ({ title: 'MSS-Präfix', lines: ['S_{0} ← 0;  for j: S_{j} ← S_{j−1} + a_{j}', 'for i ← 1 … n do', '  for j ← i … n do', '    maxS ← max(maxS, S_{j} − S_{i−1})'], hl: [3] }),
       },
       {
         t: 'Algorithm 3: divide and conquer', mile: 'Θ(n log n)',
@@ -89,10 +89,10 @@
             if (f >= 2 && i >= 2 && i <= 3) c = 'blueS';
             if (f >= 2 && i >= 4 && i <= 6) c = 'purS';
             if (f >= 3 && i >= 2 && i <= 6) c = 'okS';
-            out.push(T('a' + i, xs(i), 16, 9, 9, v, c, 3.6));
+            out.push(T('a' + i, xs(i), 16, 9, 9, v, c, 3.2));
             out.push(T('ax' + i, xs(i), 25.6, 9, 4, String(i + 1), 'lb', 2.4));
           });
-          out.push(T('cut', 47.6, 10, 1.2, 22, '', 'solid', 2));
+          out.push(T('cut', 44.4, 10, 1.2, 22, '', 'solid', 2));
           const lines = [
             ['split at the middle', 'hl'],
             ['left best: 125   ·   right best: 127', 'hl'],
@@ -122,7 +122,7 @@
           ];
         },
         tok: s => { const k = KAD[s.f], prev = s.f ? KAD[s.f - 1].R : 0; return { title: 'Update at i = ' + (s.f + 1), toks: ['randmax', '=', 'max(', [String(prev), 'blue'], '+', [String(A[s.f]), A[s.f] >= 0 ? 'green' : 'red'], ',', ['0', ''], ')', '=', [String(k.R), 'yel']] }; },
-        lad: s => ({ title: 'MSS-Induktiv', lines: ['randmax ← 0;  maxS ← 0', 'for i ← 1 … n do', '  randmax ← randmax + a_i', '  if randmax > maxS: maxS ← randmax', '  if randmax < 0: randmax ← 0', 'return maxS'], hl: [2, 3, 4] }),
+        lad: s => ({ title: 'MSS-Induktiv', lines: ['randmax ← 0;  maxS ← 0', 'for i ← 1 … n do', '  randmax ← randmax + a_{i}', '  if randmax > maxS: maxS ← randmax', '  if randmax < 0: randmax ← 0', 'return maxS'], hl: [2, 3, 4] }),
         check: { type: 'num', q: 'Run the scan on $(4, −6, 3, 2, −1, 5)$. What is the final $maxS$?', a: 9, hint: 'randmax: 4, 0 (restart), 3, 5, 4, 9.', why: 'The best interval is $3 + 2 − 1 + 5 = 9$.' },
       },
       {

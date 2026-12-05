@@ -39,8 +39,8 @@
         st: {},
         v: () => [K.box('S', 4, 4, 54, 54, 'var(--green)', '1.2 .8', 'color-mix(in srgb, var(--green) 8%, transparent)'), T('Sl', 6, 5, 8, 6, 'S', 'tx big', 3.6),
           T('s', 8, 26, 7, 7, 's', 'round okS', 3), T('w', 40, 26, 7, 7, 'w', 'round okS', 3), T('x', 66, 14, 7, 7, 'x', 'round hl', 3), T('u', 66, 40, 7, 7, 'u', 'round warnS', 3), T('v', 86, 26, 7, 7, 'v', 'round', 3),
-          AD.Arr('sw', 11.5, 29.5, 43.5, 29.5, 'var(--green)', .6, { r1: 3.6, r2: 3.8 }), AD.Arr('wx', 43.5, 29.5, 69.5, 17.5, 'var(--yel)', .6, { r1: 3.6, r2: 3.8 }), AD.Arr('xv', 69.5, 17.5, 89.5, 29.5, 'var(--mut)', .5, { r1: 3.6, r2: 3.8, dash: '1 .8' }), AD.Arr('vu', 89.5, 29.5, 69.5, 43.5, 'var(--mut)', .5, { r1: 3.6, r2: 3.8, dash: '1 .8' }),
-          T('cap', 4, 56, 92, 5.4, 'any other path leaves S somewhere (w → x) and is already ≥ d[x] ≥ d[u]', 'pill', 2.5)],
+          AD.Arr('sw', 11.5, 29.5, 43.5, 29.5, 'var(--green)', .6, { r1: 3.6, r2: 3.8 }), AD.Arr('wx', 43.5, 29.5, 69.5, 17.5, 'var(--yel)', .6, { r1: 3.6, r2: 3.8 }), AD.Arr('xv', 69.5, 17.5, 89.5, 29.5, 'var(--mut)', .5, { r1: 3.6, r2: 3.8, dash: '1 .8' }), AD.Arr('vu', 89.5, 29.5, 69.5, 43.5, 'var(--mut)', .5, { r1: 3.6, r2: 3.8, dash: '1 .8' })],
+        cap: () => 'Any other path leaves $S$ somewhere ($w → x$) and is already $≥ d[x] ≥ d[u]$.',
       },
       {
         t: 'Runtime with a priority queue', mile: 'Runtime',

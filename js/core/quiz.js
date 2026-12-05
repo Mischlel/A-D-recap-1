@@ -74,7 +74,7 @@
       const sel = new Set(st.sel || []);
       const box = h('div.opts'); body.append(box);
       const btns = order.map((k, n) => {
-        const b = h('button.opt', { 'data-k': k }, [h('kbd', { text: optLetter(n) }), h('span', { html: fmt(q.o[k]) })]);
+        const b = h('button.opt', { 'data-k': k }, opts.noKeys ? [h('span', { html: fmt(q.o[k]) })] : [h('kbd', { text: optLetter(n) }), h('span', { html: fmt(q.o[k]) })]);
         box.append(b); return b;
       });
       paintAll = () => btns.forEach(b => {
@@ -148,8 +148,26 @@
       const poolOrder = q._pord || (q._pord = q.keepOrder ? items.map((_, i) => i) : AD.shuffle(items.length, AD.seed(q.q + 'p')));
       paintAll = () => {
         line.innerHTML = ''; pool.innerHTML = '';
-        st.seq.forEach((ix, n) => line.append(h('button.chipb', { html: fmt(items[ix]), onclick: () => { if (st.done) return; st.seq.splice(n, 1); paintAll(); } })));
-        poolOrder.forEach(ix => pool.append(h('button.chipb' + (st.seq.includes(ix) ? '.used' : ''), { html: fmt(items[ix]), onclick: () => { if (st.done) return; st.seq.push(ix); line.classList.remove('no'); paintAll(); } })));
+        st.seq.forEach((ix, n) => line.append(h('button.chipb', {
+          html: fmt(items[ix]),
+          onclick: () => {
+            if (st.done) return;
+            const removedIx = st.seq[n];
+            st.seq.splice(n, 1); paintAll();
+            const lBtns = line.querySelectorAll('.chipb');
+            if (lBtns.length) lBtns[Math.min(n, lBtns.length - 1)].focus();
+            else { const pIdx = poolOrder.indexOf(removedIx), pBtns = pool.querySelectorAll('.chipb'); if (pBtns[pIdx]) pBtns[pIdx].focus(); }
+          },
+        })));
+        poolOrder.forEach(ix => pool.append(h('button.chipb' + (st.seq.includes(ix) ? '.used' : ''), {
+          html: fmt(items[ix]),
+          onclick: () => {
+            if (st.done) return;
+            st.seq.push(ix); line.classList.remove('no'); paintAll();
+            const nx = pool.querySelector('.chipb:not(.used)');
+            if (nx) nx.focus(); else chk.focus();
+          },
+        })));
         if (st.done) { line.classList.toggle('ok', st.right); chk.disabled = clr.disabled = true; }
       };
       clr.onclick = () => { if (!st.done) { st.seq = []; paintAll(); } };
@@ -171,13 +189,14 @@
       const C = q.cells; st.cv = st.cv || {};
       const grid = h('div.cells'); body.append(grid);
       const inputs = [];
-      if (C.heads) grid.append(h('div.crow', null, [h('span.clab', { text: '' }), ...C.heads.map(x => h('span.chead', { html: fmt(x) }))]));
+      const isWide = !!(C.wide || (C.heads && C.heads.some(x => String(x).replace(/<[^>]+>|\$/g, '').length > 7)));
+      if (C.heads) grid.append(h('div.crow', null, [h('span.clab', { text: '' }), ...C.heads.map(x => h('span.chead' + (isWide ? '.wide' : ''), { html: fmt(x) }))]));
       C.rows.forEach((r, i) => {
         const row = h('div.crow', null, [h('span.clab', { html: fmt(r.l ?? '') })]);
         r.a.forEach((a, j) => {
-          if (a == null) { row.append(h('span.chead')); return; }
+          if (a == null) { row.append(h('span.chead' + (isWide ? '.wide' : ''))); return; }
           const fixed = String(a)[0] === '=';
-          const inp = h('input.cellin' + (C.wide ? '.wide' : '') + (fixed ? '.fixed' : ''), { type: 'text', autocomplete: 'off', 'aria-label': `row ${i + 1} cell ${j + 1}` });
+          const inp = h('input.cellin' + (isWide ? '.wide' : '') + (fixed ? '.fixed' : ''), { type: 'text', autocomplete: 'off', 'aria-label': `row ${i + 1} cell ${j + 1}` });
           if (fixed) { inp.value = String(a).slice(1); inp.disabled = true; }
           else { inp._a = String(a).split('|'); inp._key = i + '_' + j; if (st.cv[inp._key] != null) inp.value = st.cv[inp._key]; inputs.push(inp); inp.oninput = () => { inp.classList.remove('no'); st.cv[inp._key] = inp.value; }; }
           row.append(inp);
