@@ -16,6 +16,12 @@
     const savedM = AD.store.get('motion', null);
     root.classList.toggle('calm', savedM ? savedM === 'calm' : matchMedia('(prefers-reduced-motion: reduce)').matches);
     const tb = $('#themeBtn'); if (tb) { tb.innerHTML = th === 'dark' ? AD.ICONS.moon : th === 'light' ? AD.ICONS.sun : AD.ICONS.auto; tb.title = 'Theme: ' + th; }
+    const pb = $('#prepBtn'); if (pb) {
+      const on = AD.prep();
+      pb.setAttribute('aria-checked', String(on));
+      pb.title = on ? 'Prep mode on: recap questions must be answered before you continue. Click to make them optional.' : 'Prep mode off: recap quizzes are optional and can be skipped. Click to require them again.';
+    }
+    $$('.prep-state').forEach(x => { x.textContent = AD.prep() ? 'on' : 'off'; });
     const mb = $('#motionBtn'); if (mb) { const calm = root.classList.contains('calm'); mb.innerHTML = calm ? AD.ICONS.still : AD.ICONS.wave; mb.title = calm ? 'Animations: reduced' : 'Animations: full'; }
   }
 
@@ -125,10 +131,12 @@
       })(),
       finalCard(),
       h('div.howto', null, [
-        h('div', null, [h('span.n', { text: '01' }), h('b', { text: 'Click through the morphs' }), h('span', { text: 'One stage per module stays on screen; every step reshapes it. Use → / ← or the pills.' })]),
-        h('div', null, [h('span.n', { text: '02' }), h('b', { text: 'Poke the optional checks' }), h('span', { text: 'Wrong answers give hints first. The solution only unlocks after two tries.' })]),
-        h('div', null, [h('span.n', { text: '03' }), h('b', { text: 'Prove it in the recap' }), h('span', { text: 'Each module ends with a short quiz; each hub with an exam-style master quiz.' })]),
-        h('div', null, [h('span.n', { text: '04' }), h('b', { text: 'Formula sheets' }), h('span', { text: 'Every hub has a one-page cheat sheet. Open it from the hub page.' })]),
+        h('div', null, [h('span.n', { text: '01' }), h('b', { text: 'Click through the morphs' }), h('span', { html: 'One stage per module stays on screen; every step reshapes it. Use <kbd>←</kbd> <kbd>→</kbd> or the pills, <kbd>Space</kbd> plays a ▶ animation.' })]),
+        h('div', null, [h('span.n', { text: '02' }), h('b', { html: 'Press <kbd>Esc</kbd> for the menu' }), h('span', { text: 'Every hub folds open to its modules and steps, opened at where you are right now. Esc again closes it.' })]),
+        h('div', null, [h('span.n', { text: '03' }), h('b', { html: 'Press <kbd>F</kbd> to search' }), h('span', { text: 'Look up any keyword, algorithm or theorem (“heap”, “Dijkstra”, “master theorem”); Enter opens the first hit.' })]),
+        h('div', null, [h('span.n', { text: '04' }), h('b', { html: 'Prep mode · <span class="prep-state">' + (AD.prep() ? 'on' : 'off') + '</span>' }), h('span', { text: 'The switch in the top bar decides whether the recap quiz at the end of each module must be answered before you can move on (on) or can be skipped with Next / → (off).' })]),
+        h('div', null, [h('span.n', { text: '05' }), h('b', { text: 'Checks, recaps and master quizzes' }), h('span', { text: 'Wrong answers give hints first; the solution only unlocks after two tries. Each hub ends with an exam-style master quiz.' })]),
+        h('div', null, [h('span.n', { text: '06' }), h('b', { text: 'Formula sheets' }), h('span', { text: 'Every hub has a one-page cheat sheet. Open it from the hub page.' })]),
       ]),
     ]));
   }
@@ -453,6 +461,7 @@
     $('#brand').innerHTML = AD.icon('burst', 'A&D', 'style="width:34px;height:34px"') + '<span>A&amp;D Recap <small>mock exam hub</small></span>';
     $('#brand').onclick = () => AD.go('#/');
     $('#themeBtn').onclick = () => { const order = ['auto', 'light', 'dark']; const t = AD.store.get('theme', 'auto'); AD.store.set('theme', order[(order.indexOf(t) + 1) % 3]); applySettings(); };
+    $('#prepBtn').onclick = () => { AD.setPrep(!AD.prep()); applySettings(); AD.toast(AD.prep() ? 'Prep mode on: recap answers required' : 'Prep mode off: recap quizzes are optional'); };
     $('#motionBtn').onclick = () => { AD.store.set('motion', root.classList.contains('calm') ? 'full' : 'calm'); applySettings(); AD.toast(root.classList.contains('calm') ? 'Animations reduced' : 'Full animations on ✨'); };
     applySettings();
     addEventListener('keyup', e => { if (e.key === 'f' || e.key === 'F') suppressF = false; });

@@ -35,6 +35,15 @@
 .pillbtn:active { opacity: .88; transform: scale(.98); }
 .pillbtn.pri { background: var(--hc); color: var(--bg); }
 .pillbtn.pri:hover { filter: brightness(1.08); }
+/* prep mode switch */
+.pillbtn.prep { padding: 0 14px 0 9px; gap: 9px; font-size: 14.5px; }
+.prep .sw { position: relative; width: 32px; height: 20px; border-radius: 999px; background: var(--line); flex: none; transition: background .25s; }
+.prep .sw::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--mut); transition: transform .35s var(--spring), background .25s;
+}
+.prep[aria-checked="true"] .sw { background: var(--hc); }
+.prep[aria-checked="true"] .sw::after { transform: translateX(12px); background: var(--bg); }
 html.ov-open, html.ov-open body { overflow: hidden; }
 
 /* ---------- shape icons ---------- */
@@ -105,6 +114,10 @@ html.ov-open, html.ov-open body { overflow: hidden; }
 .howto b { display: block; font-weight: 500; font-size: 17px; margin: 6px 0 2px; }
 .howto span { color: var(--mut); font-size: 14.5px; }
 .howto .n { font: 500 13px var(--mono); color: var(--mut); }
+.howto b kbd { font-size: 14px; padding: 2px 7px; vertical-align: 1px; color: var(--ink); }
+.howto span kbd { font-size: 11.5px; padding: 1px 5px; }
+.howto .prep-state { color: var(--hc); font-size: inherit; }
+@media (min-width: 900px) { .howto { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ---------- subhub page ---------- */
 .shead {
@@ -228,6 +241,20 @@ html.vt-reveal::view-transition-new(root) { animation: reveal .75s var(--ease) b
 @media (max-width: 480px) {
   .hide-xs { display: none; }
   .brand { font-size: 15.5px; gap: 8px; }
+  /* room for the prep switch: brand shrinks to its logo, controls tighten */
+  .brand > span:not(.ic) { display: none; }
+  .topbar .wrap, .tb-right { gap: 6px; }
+  .pillbtn.prep { padding: 0 11px 0 7px; gap: 7px; font-size: 14px; }
+}
+.pillbtn.install .ins-ic { display: none; width: 20px; height: 20px; }
+@media (max-width: 380px) {
+  .pillbtn.install { padding: 0; width: 40px; height: 40px; justify-content: center; }
+  .pillbtn.install .ins-ic { display: block; }
+  .pillbtn.install .ins-tx { display: none; }
+}
+@media (max-width: 340px) {
+  .brand { display: none; }
+  .topbar .wrap, .tb-right { gap: 4px; }
 }
 .brand .ic > span { font-size: 9.5px !important; letter-spacing: -.02em; }
 

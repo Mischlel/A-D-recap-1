@@ -20,7 +20,10 @@ Five hubs, 38 modules, one exam-style master quiz per hub.
   and pseudocode/derivations with a sliding highlight.
 * **Quick checks** (optional) – a wrong answer gives a hint and must be retried; the solution only
   unlocks after two misses.
-* **Recap quiz** at the end of each module (required to finish it, same retry rule).
+* **Recap quiz** at the end of each module (same retry rule). It counts a module as done once every question is answered.
+* **Prep mode** (switch in the top bar, on by default): when on, every recap question must be answered
+  before `Next` / `→` moves on. When off, recap quizzes are optional: `Next` / `→` skip straight to the
+  next module, and unanswered questions can be passed over.
 * **Master quiz** per hub: exam-style exercises with automatic correction, points (full on the first
   try, half on the second) and worked solutions. Proof/modelling parts use a model answer + checklist.
 * **Formula sheet** button on each hub page.
@@ -32,7 +35,7 @@ Five hubs, 38 modules, one exam-style master quiz per hub.
   It opens unfolded at your current position; `Esc` closes it again.
   **Search**: press `F` (or click the search field) to look up keywords, algorithms or theorems ("master theorem", "heap", "Dijkstra"); matching modules and steps are listed with highlighted snippets, `Enter` opens the first hit.
 
-Progress is stored in the browser (`localStorage`). Theme (auto/light/dark) and animation level can be
+Progress is stored in the browser (`localStorage`). Prep mode, theme (auto/light/dark) and animation level can be
 toggled in the top bar.
 
 ## Running it

@@ -140,10 +140,20 @@
     const n = learnN();
     if (idx < n) { dir = 1; idx++; rq = -1; render(); scrollUp(); return; }
     const R = mod.recap || [];
-    if (rq < R.length) { rq++; renderRecap(); scrollUp(); return; }
+    if (rq < R.length && !(rq < 0 && !AD.prep())) { rq++; renderRecap(); scrollUp(); return; }
+    leave();
+  }
+  function leave() {
     const nx = sub.mods[sub.mods.indexOf(mod) + 1];
     AD.go(nx ? `#/m/${sub.id}/${nx.id}` : `#/x/${sub.id}`, { reveal: true });
   }
+  const nextTitle = () => { const nx = sub.mods[sub.mods.indexOf(mod) + 1]; return nx ? 'Next module' : 'Master quiz'; };
+  const learnNextLabel = () => idx === learnN() - 1 ? (AD.prep() ? 'Recap quiz →' : 'Recap (optional) →') : 'Next';
+  /* prep mode toggled while a module is open: refresh the gate without rebuilding the stage */
+  document.addEventListener('ad:prep', () => {
+    if (!mod || !root || !root.classList.contains('on')) return;
+    if (idx >= learnN()) renderRecap(); else els.next.textContent = learnNextLabel();
+  });
   function back() {
     if (idx >= learnN() && rq > -1) { rq--; renderRecap(); return; }
     if (idx > 0) { dir = -1; idx--; rq = -1; render(); }
@@ -191,7 +201,7 @@
     // inline check
     els.check.innerHTML = '';
     if (s.check) AD.Q.mount(els.check, s.check, { inline: true, optional: true, kicker: 'Quick check', onDone: () => pills() });
-    els.next.textContent = idx === n - 1 ? 'Recap quiz →' : 'Next';
+    els.next.textContent = learnNextLabel();
     els.next.disabled = false;
     draw(true);
     if (s.sim && s.sim.auto && !calm()) setTimeout(() => { if (cur() === s) playSim(); }, 700);
@@ -277,7 +287,7 @@
     els.q.innerHTML = '';
     const wrap = h('div', { class: dir > 0 ? 'swap-in-r' : 'swap-in-l' }); els.q.append(wrap);
     AD.Q.mount(wrap, s, { kicker: 'Quick check', optional: true, focus: matchMedia('(pointer: fine)').matches, onDone: () => pills() });
-    els.next.textContent = idx === learnN() - 1 ? 'Recap quiz →' : 'Next'; els.next.disabled = false;
+    els.next.textContent = learnNextLabel(); els.next.disabled = false;
   }
 
   /* ---------- recap quiz ---------- */
@@ -286,23 +296,32 @@
     root.classList.add('qmode'); els.reset.style.visibility = 'hidden';
     els.q.innerHTML = ''; els.back.disabled = false;
     const nx = sub.mods[sub.mods.indexOf(mod) + 1];
+    const prep = AD.prep();
     if (rq < 0) {
       els.q.append(h('div.bigcard.enter-up', null, [
-        h('div.qk', { text: 'Recap quiz' }),
+        h('div.qk', null, [h('span', { text: 'Recap quiz' }), prep ? null : h('span.opt-tag', { text: 'optional' })]),
         h('h2', { html: `Show what stuck: ${R.length} questions` }),
-        h('p', { html: 'Every question needs a correct answer before you move on. Wrong answers give you a hint first, the solution only unlocks after two tries.' }),
-        h('div.acts', null, [h('button.qb', { text: 'Start the quiz', onclick: () => { rq = 0; renderRecap(); } }), h('button.qb.sec', { text: 'Review the steps again', onclick: () => go(0) })]),
+        h('p', { html: prep
+          ? 'Every question needs a correct answer before you move on. Wrong answers give you a hint first, the solution only unlocks after two tries.'
+          : 'Prep mode is off, so this quiz is optional: answer what you like and skip the rest with <b>Next</b> or <kbd>→</kbd>. Switch prep mode on in the top bar to make every answer required again.' }),
+        h('div.acts', null, [
+          h('button.qb', { text: 'Start the quiz', onclick: () => { rq = 0; renderRecap(); } }),
+          prep ? null : h('button.qb.sec', { text: 'Skip to ' + nextTitle().toLowerCase() + ' →', onclick: () => leave() }),
+          h('button.qb.sec', { text: 'Review the steps again', onclick: () => go(0) }),
+        ]),
       ]));
-      els.next.textContent = 'Start'; els.next.disabled = false; return;
+      els.next.textContent = prep ? 'Start' : 'Skip: ' + nextTitle() + ' →'; els.next.disabled = false; return;
     }
     if (rq >= R.length) {
       const first = R.filter(q => q._st && q._st.right && q._st.firstTry).length;
-      AD.Prog.recap(sub.id, mod.id, first, R.length); pills();
+      const skipped = R.filter(q => !(q._st && q._st.done)).length;
+      if (!skipped) AD.Prog.recap(sub.id, mod.id, first, R.length); pills();
       const pct = R.length ? first / R.length : 1;
-      const msg = pct >= .99 ? 'Flawless. This topic is locked in.' : pct >= .7 ? 'Strong! Skim the ones you missed and you are set.' : pct >= .4 ? 'Getting there. Replay the steps of the parts that wobbled.' : 'Worth another round: run through the steps again, then retake the quiz.';
+      const msg = skipped ? `You skipped ${skipped} question${skipped > 1 ? 's' : ''}. The module counts as done once every recap question is answered: use Back or retake the quiz whenever you like.`
+        : pct >= .99 ? 'Flawless. This topic is locked in.' : pct >= .7 ? 'Strong! Skim the ones you missed and you are set.' : pct >= .4 ? 'Getting there. Replay the steps of the parts that wobbled.' : 'Worth another round: run through the steps again, then retake the quiz.';
       els.q.append(h('div.bigcard.enter-up', null, [
         h('div.qk', { text: 'Recap done' }),
-        h('div.score', { html: `${first}<small> / ${R.length} first try</small>` }),
+        h('div.score', { html: `${first}<small> / ${R.length} first try${skipped ? ` · ${skipped} skipped` : ''}</small>` }),
         h('p', { html: msg, style: { marginTop: '12px' } }),
         h('div.acts', null, [
           h('button.qb', { html: nx ? 'Next module: ' + fmt(nx.title) + ' →' : 'Master quiz →', onclick: () => next() }),
@@ -310,7 +329,7 @@
           h('button.qb.sec', { text: 'Back to ' + sub.title.replace(/&amp;/g, '&'), onclick: () => AD.go('#/s/' + sub.id) }),
         ]),
       ]));
-      if (pct >= .7) setTimeout(() => AD.confetti(pct >= .99 ? 180 : 100), 250);
+      if (pct >= .7 && !skipped) setTimeout(() => AD.confetti(pct >= .99 ? 180 : 100), 250);
       els.next.textContent = nx ? 'Next module →' : 'Master quiz →'; els.next.disabled = false; return;
     }
     const q = R[rq];
@@ -318,8 +337,8 @@
     els.q.append(h('div.rqhead', null, [h('span', { text: `Question ${rq + 1} / ${R.length}` }), bar]));
     requestAnimationFrame(() => { bar.firstChild.style.width = ((rq + (q._st && q._st.done ? 1 : 0)) / R.length * 100) + '%'; });
     const wrap = h('div', { class: 'swap-in-r' }); els.q.append(wrap);
-    AD.Q.mount(wrap, q, { kicker: 'Recap · ' + (rq + 1), focus: matchMedia('(pointer: fine)').matches, onDone: () => { els.next.disabled = false; bar.firstChild.style.width = ((rq + 1) / R.length * 100) + '%'; } });
+    AD.Q.mount(wrap, q, { kicker: 'Recap · ' + (rq + 1), optional: !prep, focus: matchMedia('(pointer: fine)').matches, onDone: () => { els.next.disabled = false; bar.firstChild.style.width = ((rq + 1) / R.length * 100) + '%'; } });
     els.next.textContent = rq === R.length - 1 ? 'See result' : 'Next question';
-    els.next.disabled = !(q._st && q._st.done);
+    els.next.disabled = prep && !(q._st && q._st.done);
   }
 })(window.AD);

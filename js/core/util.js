@@ -60,6 +60,15 @@ window.AD = window.AD || {};
     set(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) { } },
   };
 
+  /* ---------- prep mode ----------
+     On (default): every recap question must be answered before moving on.
+     Off: recap quizzes are optional; Next / → skip ahead without answering. */
+  AD.prep = () => AD.store.get('prep', true) !== false;
+  AD.setPrep = function (on) {
+    AD.store.set('prep', !!on);
+    document.dispatchEvent(new CustomEvent('ad:prep', { detail: { on: !!on } }));
+  };
+
   /* ---------- deterministic shuffle (so option order is stable) ---------- */
   AD.seed = function (str) { let h = 7; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) % 2147483647; return h || 1; };
   AD.shuffle = function (n, seed) {
